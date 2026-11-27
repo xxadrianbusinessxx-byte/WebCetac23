@@ -105,6 +105,17 @@
       "estado": "abierto"
     },
     {
+      "id": "sql-registro-parciales",
+      "titulo": "Registro por parcial: probar una carga y una activación reales con sesión (SQL ya aplicado)",
+      "detalle": "PROMPT AD: crear-registro-parciales.sql y agregar-documento-boletas-activacion.sql aplicados por Claude con apply_migration el 2026-11-26, a pedido del usuario. Verificado ese día: las dos tablas con RLS y 0 políticas; CHECK 5–10 y AC/NA; única por parcial, grupo, CURP y materia; documento con CHECK; índice de la vigente con documento; activar_documento y cargar_registro_parciales solo para service_role, y las dos rechazan entradas ajenas (22023) sin escribir; activar_boleta con su misma firma; la boleta vigente (Parcial 2, plantel) intacta; diag-registro-parciales ve 0 filas y 0 cargas. Falta lo operativo, con sesión de directivo: subir el libro en Boleta › Registro de parciales, cargar una hoja, activar el registro (documento «Registro de calificaciones») para ese grupo hasta un parcial, y comprobar que un alumno y su tutor lo ven debajo de la boleta y que la boleta no cambió.",
+      "riesgo": "medio",
+      "quien": "persona — prueba con sesión de directivo y de un alumno o tutor",
+      "verificar": "node scripts/diag-registro-parciales.mjs",
+      "doc": "supabase/crear-registro-parciales.sql",
+      "revisado": "2026-11-26",
+      "estado": "abierto"
+    },
+    {
       "id": "retirar-video-cloudinary-portada",
       "titulo": "Retirar el camino de video subido a Cloudinary de la portada (marcado @deprecated en el PROMPT U)",
       "detalle": "Desactivado el 2026-10-01: validarDestino rechaza tipo 'video', cargarPortada ya no lee esas filas y el panel no ofrece subir video. Quedan @deprecated, sin consumidores: validarVideo, MedicionVideo, MAX_BYTES_VIDEO, RECOMENDADO_BYTES_VIDEO, MAX_DURACION_VIDEO_S, FORMATOS_VIDEO, PROPORCION.video, MEDIDAS.video, TRANSFORMACION.video/poster (portada-puro.ts), medirVideo (lib/imagen/medir-archivo.ts) y las ramas de video de comprobarDestino/registrarMedio (portada.ts). Retirarlos en su propio cambio, con su suite, cuando diag-portada siga dando 0 filas tipo='video'. El CHECK de portada_medios que admite 'video' se puede dejar: no estorba.",

@@ -28,8 +28,11 @@ import { resolverOperativoConParciales } from "../ciclo/evaluaciones.ts";
 import { materiasDelAlumno, promediosDeAlumno } from "../materia/calificaciones.ts";
 import { TABLA_BOLETAS_ACTIVACION } from "../tables.ts";
 import {
+  activacionesDe,
   activacionQueAplica,
   armarBoleta,
+  leerDocumentoActivable,
+  type DocumentoActivable,
   AVISO_BOLETA_NO_DISPONIBLE,
   elegirParcialBoleta,
   etiquetaActivacion,
@@ -51,6 +54,8 @@ import { hoyEnElPlantel } from "./hora-plantel-puro.ts";
 
 const SQL_PENDIENTE =
   "Falta aplicar supabase/crear-boletas-activacion.sql en Supabase: sin esa tabla no se pueden activar boletas.";
+const SQL_DOCUMENTO_PENDIENTE =
+  "Falta aplicar supabase/agregar-documento-boletas-activacion.sql en Supabase: sin eso el registro no se puede activar.";
 
 /** ¿El error es «esa tabla / esa función no existe»? (el SQL sin aplicar). */
 function esEsquemaPendiente(error: { code?: string; message?: string } | null): boolean {
@@ -62,6 +67,7 @@ function esEsquemaPendiente(error: { code?: string; message?: string } | null): 
 
 type FilaActivacion = {
   id: string;
+  documento?: string | null;
   evaluacion_id: string;
   alcance: AlcanceBoleta;
   grado: string | null;
@@ -69,25 +75,42 @@ type FilaActivacion = {
   activada_en: string;
 };
 
+/** ¿Falta la columna `documento`? (agregar-documento-boletas-activacion.sql sin aplicar). */
+function faltaColumnaDocumento(error: { code?: string; message?: string } | null): boolean {
+  return Boolean(error) && (error?.code === "42703" || /documento/i.test(error?.message ?? ""));
+}
+
 /**
- * Activaciones VIGENTES del ciclo. `esquema: false` = la tabla todavía no existe;
- * se dice aparte de «no hay ninguna» porque piden cosas distintas a quien mira.
+ * Activaciones VIGENTES del ciclo, de TODOS los documentos. `esquema: false` = la
+ * tabla todavía no existe; se dice aparte de «no hay ninguna» porque piden cosas
+ * distintas a quien mira. `documento: false` = falta la columna del PROMPT AD: hasta
+ * entonces todas las filas son boletas, y el registro no se puede activar.
+ * Quien solo quiere un documento filtra con `activacionesDe`.
  */
 export async function leerActivacionesVigentes(
   supabase: SupabaseClient,
   periodoId: string,
-): Promise<{ esquema: boolean; activas: ActivacionBoleta[] }> {
-  const { data, error } = await supabase
-    .from(TABLA_BOLETAS_ACTIVACION)
-    .select("id, evaluacion_id, alcance, grado, grupo_id, activada_en")
-    .eq("periodo_id", periodoId)
-    .eq("activa", true)
-    .order("activada_en", { ascending: false });
-  if (error) return { esquema: !esEsquemaPendiente(error), activas: [] };
+): Promise<{ esquema: boolean; documento: boolean; activas: ActivacionBoleta[] }> {
+  const consultar = (columnas: string) =>
+    supabase
+      .from(TABLA_BOLETAS_ACTIVACION)
+      .select(columnas)
+      .eq("periodo_id", periodoId)
+      .eq("activa", true)
+      .order("activada_en", { ascending: false });
+  let conDocumento = true;
+  let { data, error } = await consultar("id, documento, evaluacion_id, alcance, grado, grupo_id, activada_en");
+  if (error && faltaColumnaDocumento(error)) {
+    conDocumento = false;
+    ({ data, error } = await consultar("id, evaluacion_id, alcance, grado, grupo_id, activada_en"));
+  }
+  if (error) return { esquema: !esEsquemaPendiente(error), documento: false, activas: [] };
   return {
     esquema: true,
-    activas: ((data ?? []) as FilaActivacion[]).map((f) => ({
+    documento: conDocumento,
+    activas: ((data ?? []) as unknown as FilaActivacion[]).map((f) => ({
       id: f.id,
+      documento: leerDocumentoActivable(f.documento) ?? "boleta",
       evaluacionId: f.evaluacion_id,
       alcance: f.alcance,
       grado: f.grado,
@@ -101,6 +124,7 @@ export type GrupoParaBoleta = GrupoBoleta & { etiqueta: string };
 
 export type VigenteParaDirectivo = {
   id: string;
+  documento: DocumentoActivable;
   alcance: AlcanceBoleta;
   grado: string | null;
   grupoId: string | null;
@@ -118,11 +142,13 @@ export type ContextoActivacionBoletas =
       vigentes: VigenteParaDirectivo[];
       /** false = el SQL no está aplicado: se puede consultar, no activar. */
       esquema: boolean;
+      /** false = falta `agregar-documento-boletas-activacion.sql`: solo se activa la boleta. */
+      documentos: boolean;
     }
   | { ok: false; error: string };
 
 /** Ciclo operativo con sus parciales, sus grupos y las activaciones vigentes. */
-async function cicloDeBoletas(supabase: SupabaseClient) {
+export async function cicloDeBoletas(supabase: SupabaseClient) {
   const operativo = await resolverOperativoConParciales(supabase);
   if (!operativo.ok) return { ok: false as const, error: operativo.error };
   const lista = await listarGruposPeriodoAdmin(supabase, operativo.periodoId);
@@ -146,22 +172,24 @@ async function cicloDeBoletas(supabase: SupabaseClient) {
 export async function contextoActivacionBoletas(supabase: SupabaseClient): Promise<ContextoActivacionBoletas> {
   const ciclo = await cicloDeBoletas(supabase);
   if (!ciclo.ok) return ciclo;
-  const { esquema, activas } = await leerActivacionesVigentes(supabase, ciclo.periodo.id);
+  const { esquema, documento, activas } = await leerActivacionesVigentes(supabase, ciclo.periodo.id);
   return {
     ok: true,
     periodo: ciclo.periodo,
     parciales: ciclo.parciales,
     grupos: ciclo.grupos.map((g) => ({ ...g, etiqueta: etiquetaGrupoBoleta(g) })),
     grados: gradosDelCiclo(ciclo.grupos),
+    esquema,
+    documentos: documento,
     vigentes: activas.map((a) => ({
       id: a.id,
+      documento: a.documento ?? "boleta",
       alcance: a.alcance,
       grado: a.grado,
       grupoId: a.grupoId,
       evaluacionId: a.evaluacionId,
       rotulo: etiquetaActivacion(a, ciclo),
     })),
-    esquema,
   };
 }
 
@@ -182,23 +210,32 @@ export async function activarBoleta(
   const v = validarActivacion(entrada, ciclo);
   if (!v.ok) return v;
 
-  const { error } = await supabase.rpc("activar_boleta", {
+  const parametros = {
     p_periodo: ciclo.periodo.id,
     p_evaluacion: v.datos.evaluacionId,
     p_alcance: v.datos.alcance,
     p_grado: v.datos.grado,
     p_grupo: v.datos.grupoId,
     p_por: por,
-  });
+  };
+  // PROMPT AD: cada documento cierra solo su propia vigente (activar_documento).
+  let { error } = await supabase.rpc("activar_documento", { p_documento: v.datos.documento, ...parametros });
+  if (error && esEsquemaPendiente(error)) {
+    // Sin agregar-documento-boletas-activacion.sql solo existe la boleta: se activa
+    // como antes. El registro, en cambio, no tiene dónde guardarse todavía.
+    if (v.datos.documento !== "boleta") return { ok: false, error: SQL_DOCUMENTO_PENDIENTE };
+    ({ error } = await supabase.rpc("activar_boleta", parametros));
+  }
   if (error) {
     if (esEsquemaPendiente(error)) return { ok: false, error: SQL_PENDIENTE };
     if (error.code === "23505") {
       return { ok: false, error: "Otra activación de ese mismo alcance se guardó a la vez. Recarga y vuelve a intentarlo." };
     }
-    return { ok: false, error: error.message || "No se pudo activar la boleta." };
+    return { ok: false, error: error.message || "No se pudo activar." };
   }
   const parcial = ciclo.parciales.find((p) => p.id === v.datos.evaluacionId)?.nombre ?? "El parcial";
-  return { ok: true, mensaje: `${parcial}: boleta activada.` };
+  const activado = v.datos.documento === "boleta" ? "boleta activada" : "registro de calificaciones activado";
+  return { ok: true, mensaje: `${parcial}: ${activado}.` };
 }
 
 /** Desactiva UNA activación vigente. No borra: la cierra con quién y cuándo. */
@@ -219,7 +256,7 @@ export async function desactivarBoleta(
     return { ok: false, error: error.message || "No se pudo desactivar la boleta." };
   }
   if (!data || data.length === 0) return { ok: false, error: "Esa activación ya no estaba vigente." };
-  return { ok: true, mensaje: "Boleta desactivada." };
+  return { ok: true, mensaje: "Activación cerrada." };
 }
 
 /* ── Consultar: alumnos de un grupo ─────────────────────────────────────── */
@@ -297,8 +334,9 @@ export async function boletaDeAlumno(
     .sort((a, b) => a.numero - b.numero)
     .map((p) => ({ id: p.id, numero: p.numero, nombre: p.nombre, fecha_inicio: p.fecha_inicio, fecha_fin: p.fecha_fin }));
 
+  // PROMPT AD: la boleta solo mira SUS activaciones; las del registro son aparte.
   const { activas } = await leerActivacionesVigentes(supabase, operativo.periodoId);
-  const aplica = activacionQueAplica(activas, { grado, grupoId });
+  const aplica = activacionQueAplica(activacionesDe(activas, "boleta"), { grado, grupoId });
 
   let parcial: ParcialBoleta | null;
   if (opciones.alcance === "familia") {

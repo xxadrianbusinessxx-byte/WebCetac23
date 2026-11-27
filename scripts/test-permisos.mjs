@@ -288,6 +288,8 @@ ok(JSON.stringify(rolesDe("constancia.gestionar")) === '["administracion"]', "co
 // siendo `calificacion.ver` con su alcance; activar no se reparte.
 ok(JSON.stringify(rolesDe("boleta.activar")) === '["directivo"]', "boleta.activar es SOLO del directivo");
 ok(puede("administracion", "calificacion.ver") && !puede("administracion", "boleta.activar"), "Administración escolar ve la boleta pero no la activa");
+// PROMPT AD (2026-11-26): el registro por parcial lo sube SOLO dirección.
+ok(JSON.stringify(rolesDe("registro_parciales.cargar")) === '["directivo"]', "registro_parciales.cargar es SOLO del directivo");
 
 // Lectura de la §4: cada fila `| capacidad | ... | D | M | Tec | T | A | AE | SE |`.
 // PROMPT-3/T5: el código = §4 completa (directivo recortado). Desde el 2026-09-24,

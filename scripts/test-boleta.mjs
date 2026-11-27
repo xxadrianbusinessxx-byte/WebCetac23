@@ -131,18 +131,33 @@ const grupos = [
 ];
 const ciclo = { parciales, grupos };
 const validar = (e) => B.validarActivacion({ evaluacionId: "p2", alcance: "plantel", grado: "", grupoId: "", ...e }, ciclo);
-eq(validar({}), { ok: true, datos: { evaluacionId: "p2", alcance: "plantel", grado: null, grupoId: null } }, "plantel válido");
-eq(validar({ grado: "2DO", grupoId: "g-1a" }).datos, { evaluacionId: "p2", alcance: "plantel", grado: null, grupoId: null }, "plantel descarta grado y grupo que sobran");
+eq(validar({}), { ok: true, datos: { documento: "boleta", evaluacionId: "p2", alcance: "plantel", grado: null, grupoId: null } }, "plantel válido");
+eq(validar({ grado: "2DO", grupoId: "g-1a" }).datos, { documento: "boleta", evaluacionId: "p2", alcance: "plantel", grado: null, grupoId: null }, "plantel descarta grado y grupo que sobran");
 eq(validar({ alcance: "grado", grado: "2do" }).datos?.grado, "2DO", "el grado se normaliza al del ciclo");
 ok("«grado» sin grado se rechaza", validar({ alcance: "grado" }).ok === false);
 ok("un grado que no está en el ciclo se rechaza", validar({ alcance: "grado", grado: "7MO" }).ok === false);
 eq(validar({ alcance: "grado", grado: "2DO", grupoId: "g-1a" }).datos?.grupoId, null, "«grado» descarta el grupo");
-eq(validar({ alcance: "grupo", grupoId: "g-2a-meca", grado: "2DO" }).datos, { evaluacionId: "p2", alcance: "grupo", grado: null, grupoId: "g-2a-meca" }, "«grupo» descarta el grado");
+eq(validar({ alcance: "grupo", grupoId: "g-2a-meca", grado: "2DO" }).datos, { documento: "boleta", evaluacionId: "p2", alcance: "grupo", grado: null, grupoId: "g-2a-meca" }, "«grupo» descarta el grado");
 ok("«grupo» sin grupo se rechaza", validar({ alcance: "grupo" }).ok === false);
 ok("un grupo de otro ciclo se rechaza", validar({ alcance: "grupo", grupoId: "g-otro" }).ok === false);
 ok("un parcial de otro ciclo se rechaza", validar({ evaluacionId: "p9" }).ok === false);
 ok("sin parcial se rechaza", validar({ evaluacionId: "  " }).ok === false);
 ok("un alcance inventado se rechaza", validar({ alcance: "carrera" }).ok === false);
+// PROMPT AD (2026-11-26): el documento que se activa. Vacío = boleta (lo de antes).
+eq(validar({ documento: "registro_parciales" }).datos?.documento, "registro_parciales", "el registro por parcial se puede activar");
+eq(validar({ documento: "" }).datos?.documento, "boleta", "sin documento es la boleta, como antes del PROMPT AD");
+ok("un documento inventado se rechaza", validar({ documento: "constancia" }).ok === false);
+{
+  const act = [
+    { id: "b", documento: "boleta", evaluacionId: "p1", alcance: "plantel", grado: null, grupoId: null, activadaEn: "2026-11-01T00:00:00Z" },
+    { id: "r", documento: "registro_parciales", evaluacionId: "p2", alcance: "grupo", grado: null, grupoId: "g-1a", activadaEn: "2026-11-02T00:00:00Z" },
+    { id: "vieja", evaluacionId: "p1", alcance: "grado", grado: "1RO", grupoId: null, activadaEn: "2026-10-01T00:00:00Z" },
+  ];
+  const alumno = { grado: "1RO", grupoId: "g-1a" };
+  eq(B.activacionQueAplica(B.activacionesDe(act, "boleta"), alumno)?.id, "vieja", "la boleta ignora el registro aunque sea más específico (y una fila sin documento es boleta)");
+  eq(B.activacionQueAplica(B.activacionesDe(act, "registro_parciales"), alumno)?.id, "r", "el registro solo ve las suyas");
+  eq(B.activacionesDe(act, "registro_parciales").length, 1, "activacionesDe filtra por documento");
+}
 
 /* ── 8) Rótulos ────────────────────────────────────────────────────────── */
 console.log("\nrótulos");

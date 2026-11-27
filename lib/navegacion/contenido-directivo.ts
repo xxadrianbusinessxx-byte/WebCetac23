@@ -105,17 +105,21 @@ export function vistaAlumnosTutores(modo: string | null): VistaAlumnosTutores {
 }
 
 /**
- * Grupos/Boleta › Boleta tiene DOS vistas sobre el mismo hueco (PROMPT X): activar
- * o desactivar la boleta de un parcial, y consultar la de un alumno (grupo →
- * alumno). Por IGUALDAD con el rótulo, como Citas; sin modo, la activación.
+ * Grupos/Boleta › Boleta tiene TRES vistas sobre el mismo hueco: activar o
+ * desactivar la boleta (o el registro) de un parcial y consultar la de un alumno
+ * (PROMPT X), y subir el registro por parcial (PROMPT AD). Por IGUALDAD con el
+ * rótulo, como Citas; sin modo, la activación.
  */
 export const MODO_ACTIVACION_BOLETAS = "Activación";
 export const MODO_CONSULTAR_BOLETA = "Consultar boleta de alumno";
+export const MODO_REGISTRO_PARCIALES = "Registro de parciales";
 
-export type VistaBoletas = "activacion" | "consultar";
+export type VistaBoletas = "activacion" | "consultar" | "registro";
 
 export function vistaBoletas(modo: string | null): VistaBoletas {
-  return modo === MODO_CONSULTAR_BOLETA ? "consultar" : "activacion";
+  if (modo === MODO_CONSULTAR_BOLETA) return "consultar";
+  if (modo === MODO_REGISTRO_PARCIALES) return "registro";
+  return "activacion";
 }
 
 /** Pieza que corresponde a un hueco, o `null` si ese hueco no tiene pieza. */

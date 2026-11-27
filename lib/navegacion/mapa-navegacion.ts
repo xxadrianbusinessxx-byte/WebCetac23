@@ -227,7 +227,8 @@ const GRUPOS_BOLETA: Pestana = {
   apartados: [
     // PROMPT X (2026-10-24): la subida manual de boletas desapareció. El directivo
     // ACTIVA la boleta de un parcial y consulta la de cualquier alumno.
-    act("boleta", "Boleta", ["Activación", "Consultar boleta de alumno"]),
+    // PROMPT AD (2026-11-26): y sube el registro por parcial (el libro de SISEMS).
+    act("boleta", "Boleta", ["Activación", "Consultar boleta de alumno", "Registro de parciales"]),
     act("grupo", "Grupo"),
   ],
 };

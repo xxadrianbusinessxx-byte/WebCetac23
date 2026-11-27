@@ -8,6 +8,12 @@
  *                                formulario: parcial · para quién (todo el
  *                                plantel, un grado o un grupo) · Activar.
  *   Consultar boleta de alumno — grupo → alumno → su boleta, esté activada o no.
+ *   Registro de parciales      — (PROMPT AD) la subida del libro de SISEMS:
+ *                                `RegistroParcialesPanel`.
+ *
+ * PROMPT AD (2026-11-26): la Activación activa la BOLETA o el REGISTRO por
+ * parcial. Cada documento tiene su propia vigente por alcance, y activar uno no
+ * toca el otro.
  *
  * Qué modo es cuál lo decide `vistaBoletas` (contenido-directivo). El servidor
  * vuelve a validar todo con `validarActivacion`; aquí solo se elige. Las clases
@@ -21,8 +27,9 @@ import {
   actionDesactivarBoleta,
 } from "@/app/actions/boletas";
 import { BoletaAlumnoPanel } from "@/app/components/boleta-vista";
+import { RegistroParcialesPanel } from "@/app/components/registro-parciales-panel";
 import type { ContextoActivacionBoletas } from "@/lib/escolar/administracion/boleta";
-import type { AlcanceBoleta } from "@/lib/escolar/administracion/boleta-puro";
+import { ROTULO_DOCUMENTO, type AlcanceBoleta, type DocumentoActivable } from "@/lib/escolar/administracion/boleta-puro";
 import { vistaBoletas } from "@/lib/navegacion/contenido-directivo";
 
 const CLASE_CAJA = "rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5";
@@ -46,6 +53,11 @@ const ALCANCES: { valor: AlcanceBoleta; rotulo: string }[] = [
   { valor: "grupo", rotulo: "Un grupo" },
 ];
 
+const DOCUMENTOS: { valor: DocumentoActivable; ayuda: string }[] = [
+  { valor: "boleta", ayuda: "Las calificaciones que tiene subidas cada profesor." },
+  { valor: "registro_parciales", ayuda: "El libro que sube dirección (Registro de parciales), hasta el parcial que elijas." },
+];
+
 type Contexto = Extract<ContextoActivacionBoletas, { ok: true }>;
 
 export function BoletasActivacionPanel({ modo }: { modo: string | null }) {
@@ -62,6 +74,8 @@ export function BoletasActivacionPanel({ modo }: { modo: string | null }) {
     };
   }, [version]);
 
+  // PROMPT AD: la subida del registro no necesita el contexto de activación.
+  if (vistaBoletas(modo) === "registro") return <RegistroParcialesPanel />;
   // Mientras se recarga tras activar o desactivar, se sigue enseñando lo anterior.
   if (!ctx) return <p className={CLASE_AVISO}>Cargando la configuración de boletas…</p>;
   if (!ctx.ok) return <p className={CLASE_ERROR}>{ctx.error}</p>;
@@ -74,6 +88,7 @@ export function BoletasActivacionPanel({ modo }: { modo: string | null }) {
 }
 
 function ActivacionDeBoletas({ ctx, onCambio }: { ctx: Contexto; onCambio: () => void }) {
+  const [documento, setDocumento] = useState<DocumentoActivable>("boleta");
   const [evaluacionId, setEvaluacionId] = useState("");
   const [alcance, setAlcance] = useState<AlcanceBoleta>("plantel");
   const [grado, setGrado] = useState("");
@@ -82,9 +97,11 @@ function ActivacionDeBoletas({ ctx, onCambio }: { ctx: Contexto; onCambio: () =>
   const [mensaje, setMensaje] = useState<{ ok: boolean; texto: string } | null>(null);
   const [confirmando, setConfirmando] = useState<string | null>(null);
 
-  // La vigente que una activación nueva SUSTITUIRÍA (mismo alcance, mismo dato).
+  // La vigente que una activación nueva SUSTITUIRÍA: mismo DOCUMENTO, mismo
+  // alcance y mismo dato. Activar el registro no sustituye a la boleta.
   const sustituye = ctx.vigentes.find(
     (a) =>
+      a.documento === documento &&
       a.alcance === alcance &&
       (alcance !== "grado" || a.grado === grado) &&
       (alcance !== "grupo" || a.grupoId === grupoId),
@@ -95,11 +112,11 @@ function ActivacionDeBoletas({ ctx, onCambio }: { ctx: Contexto; onCambio: () =>
   // Revisar → confirmar, como el resto de las escrituras: «Activar» enseña qué se
   // va a activar y solo «Confirmar» escribe. Cambiar cualquier campo cancela la
   // revisión, porque lo revisado ya no es lo que se enviaría.
-  const claveFormulario = [evaluacionId, alcance, grado, grupoId].join("|");
+  const claveFormulario = [documento, evaluacionId, alcance, grado, grupoId].join("|");
   const [revisado, setRevisado] = useState<string | null>(null);
   const enRevision = completo && revisado === claveFormulario;
   const resumen = (() => {
-    const parcial = ctx.parciales.find((p) => p.id === evaluacionId)?.nombre ?? "";
+    const parcial = `${ROTULO_DOCUMENTO[documento]} · ${ctx.parciales.find((p) => p.id === evaluacionId)?.nombre ?? ""}`;
     if (alcance === "grado") return `${parcial} · Grado ${grado}`;
     if (alcance === "grupo") return `${parcial} · Grupo ${ctx.grupos.find((g) => g.id === grupoId)?.etiqueta ?? ""}`;
     return `${parcial} · Todo el plantel`;
@@ -108,7 +125,7 @@ function ActivacionDeBoletas({ ctx, onCambio }: { ctx: Contexto; onCambio: () =>
   async function activar() {
     setEnviando(true);
     setMensaje(null);
-    const r = await actionActivarBoleta({ evaluacionId, alcance, grado, grupoId });
+    const r = await actionActivarBoleta({ documento, evaluacionId, alcance, grado, grupoId });
     setEnviando(false);
     setRevisado(null);
     setMensaje(r.ok ? { ok: true, texto: r.mensaje } : { ok: false, texto: r.error });
@@ -135,10 +152,10 @@ function ActivacionDeBoletas({ ctx, onCambio }: { ctx: Contexto; onCambio: () =>
       )}
 
       <section className={CLASE_CAJA}>
-        <p className={CLASE_TITULO}>Boletas activadas · ciclo {ctx.periodo.nombre}</p>
+        <p className={CLASE_TITULO}>Activaciones vigentes · ciclo {ctx.periodo.nombre}</p>
         {ctx.vigentes.length === 0 ? (
           <p className="text-xs font-semibold text-[var(--oc-muted)]">
-            Ninguna. Los alumnos y sus tutores no ven ninguna boleta.
+            Ninguna. Los alumnos y sus tutores no ven ni la boleta ni el registro.
           </p>
         ) : (
           <ul className="flex flex-col gap-2">
@@ -148,6 +165,7 @@ function ActivacionDeBoletas({ ctx, onCambio }: { ctx: Contexto; onCambio: () =>
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--oc-border)] bg-[var(--oc-input)] px-3 py-2"
               >
                 <span className="text-xs font-semibold text-[var(--oc-text)]">
+                  <span className="font-extrabold">{ROTULO_DOCUMENTO[a.documento]}</span> ·{" "}
                   <span className="font-extrabold">{a.rotulo.parcial}</span> · {a.rotulo.alcance}
                   {a.rotulo.desde ? <span className="text-[var(--oc-muted)]"> · desde {a.rotulo.desde}</span> : null}
                 </span>
@@ -170,12 +188,49 @@ function ActivacionDeBoletas({ ctx, onCambio }: { ctx: Contexto; onCambio: () =>
           </ul>
         )}
         <p className="mt-3 text-[11px] font-semibold text-[var(--oc-muted)]">
-          Si a un alumno le cubren varias, ve la de su grupo; si no hay, la de su grado; y si no, la del plantel.
+          Cada documento se activa por su lado. Si a un alumno le cubren varias del mismo documento, ve la de su grupo;
+          si no hay, la de su grado; y si no, la del plantel.
         </p>
       </section>
 
       <section className={CLASE_CAJA}>
-        <p className={CLASE_TITULO}>Activar una boleta</p>
+        <p className={CLASE_TITULO}>Activar</p>
+        <fieldset className="mb-3">
+          <legend className={CLASE_ETIQUETA}>Documento</legend>
+          <div className="flex flex-wrap gap-2">
+            {DOCUMENTOS.map((d) => {
+              const bloqueado = d.valor !== "boleta" && !ctx.documentos;
+              return (
+                <label
+                  key={d.valor}
+                  title={d.ayuda}
+                  className={`rounded-full border px-3 py-2 text-[11px] font-extrabold uppercase tracking-wide ${
+                    bloqueado ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+                  } ${
+                    documento === d.valor
+                      ? "border-[var(--oc-border-active)] bg-[var(--oc-input)] text-[var(--oc-text)]"
+                      : "border-[var(--oc-border)] text-[var(--oc-muted)]"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="documento-boleta"
+                    value={d.valor}
+                    checked={documento === d.valor}
+                    disabled={bloqueado}
+                    onChange={() => setDocumento(d.valor)}
+                    className="sr-only"
+                  />
+                  {ROTULO_DOCUMENTO[d.valor]}
+                </label>
+              );
+            })}
+          </div>
+          <p className="mt-2 px-2 text-[11px] font-semibold text-[var(--oc-muted)]">
+            {DOCUMENTOS.find((d) => d.valor === documento)?.ayuda}
+            {!ctx.documentos && " Para activar el registro falta aplicar supabase/agregar-documento-boletas-activacion.sql."}
+          </p>
+        </fieldset>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label>
             <span className={CLASE_ETIQUETA}>Parcial</span>
@@ -243,12 +298,13 @@ function ActivacionDeBoletas({ ctx, onCambio }: { ctx: Contexto; onCambio: () =>
 
         {sustituye && completo && (
           <p className="mt-3 text-xs font-semibold text-[var(--oc-text)]">
-            Sustituye a la que está vigente para ese alcance: {sustituye.rotulo.parcial} · {sustituye.rotulo.alcance}.
+            Sustituye a la que está vigente para ese documento y alcance: {sustituye.rotulo.parcial} ·{" "}
+            {sustituye.rotulo.alcance}.
           </p>
         )}
         {enRevision && (
           <p className="mt-3 rounded-xl border border-[var(--oc-border)] bg-[var(--oc-input)] px-3 py-2 text-xs font-semibold text-[var(--oc-text)]">
-            Vas a activar <span className="font-extrabold">{resumen}</span>. Los alumnos que cubre y sus tutores la
+            Vas a activar <span className="font-extrabold">{resumen}</span>. Los alumnos que cubre y sus tutores lo
             verán en Perfil › Boleta en cuanto confirmes.
           </p>
         )}
@@ -283,8 +339,9 @@ function ActivacionDeBoletas({ ctx, onCambio }: { ctx: Contexto; onCambio: () =>
           )}
         </div>
         <p className="mt-3 text-[11px] font-semibold text-[var(--oc-muted)]">
-          La boleta enseña las calificaciones que los profesores tengan subidas en el momento en que se consulta, hasta
-          que la desactives.
+          {documento === "boleta"
+            ? "La boleta enseña las calificaciones que los profesores tengan subidas en el momento en que se consulta, hasta que la desactives."
+            : "El registro enseña lo que dirección cargó del libro, desde el Parcial 1 hasta el parcial que actives, con el promedio calculado en vivo."}
         </p>
       </section>
     </div>

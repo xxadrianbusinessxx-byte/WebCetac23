@@ -45,6 +45,12 @@ export const TABLA_CALIFICACIONES = "calificaciones";
  *  para quién (plantel, grado o grupo). La boleta en sí no se guarda: se arma al
  *  leer. Ver supabase/crear-boletas-activacion.sql. */
 export const TABLA_BOLETAS_ACTIVACION = "boletas_activacion";
+/** Registro por parcial (PROMPT AD, 2026-11-26): la nota que sube dirección del
+ *  libro de SISEMS, con la materia tal cual el libro. Aparte de `calificaciones`.
+ *  Ver supabase/crear-registro-parciales.sql. */
+export const TABLA_REGISTRO_PARCIALES = "registro_parciales";
+/** Una fila por hoja confirmada del registro: el recibo de la carga. */
+export const TABLA_REGISTRO_PARCIALES_CARGAS = "registro_parciales_cargas";
 export const TABLA_MATERIAS = "materias";
 export const TABLA_GRUPOS = "grupos";
 export const TABLA_GRUPO_MATERIAS = "grupo_materias";

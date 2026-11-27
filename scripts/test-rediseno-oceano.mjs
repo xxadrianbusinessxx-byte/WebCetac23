@@ -774,7 +774,9 @@ eq(cDir.vistaCitas(modosCitas[0]), "configurar", "la barra arranca en modos[0]: 
 // escolar ven la MISMA pieza, y quién ve qué lo decide el servidor.
 console.log("\nBoleta generada (PROMPT X)");
 const modosBoleta = nav.apartado("directivo", "grupos-boleta", "boleta").modos;
-eq([cDir.MODO_ACTIVACION_BOLETAS, cDir.MODO_CONSULTAR_BOLETA], modosBoleta, "los dos modos de Boleta son los rótulos del mapa, en su orden");
+// PROMPT AD (2026-11-26): un tercer modo, el registro por parcial que sube dirección.
+eq([cDir.MODO_ACTIVACION_BOLETAS, cDir.MODO_CONSULTAR_BOLETA, cDir.MODO_REGISTRO_PARCIALES], modosBoleta, "los tres modos de Boleta son los rótulos del mapa, en su orden");
+eq(cDir.vistaBoletas(cDir.MODO_REGISTRO_PARCIALES), "registro", "«Registro de parciales» → la subida del registro");
 ok(!modosBoleta.some((m) => /plantilla|previsualizar/i.test(m)), "Boleta ya no ofrece la subida manual (plantilla / previsualizar)");
 eq(cDir.vistaBoletas(cDir.MODO_CONSULTAR_BOLETA), "consultar", "«Consultar boleta de alumno» → consultar");
 eq(cDir.vistaBoletas(cDir.MODO_ACTIVACION_BOLETAS), "activacion", "«Activación» → activación");

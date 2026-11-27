@@ -210,6 +210,8 @@ const MATRIZ_HOY: Record<PortalRole, ReadonlySet<Capacidad>> = {
     // PROMPT X (2026-10-24): la boleta deja de subirse; el directivo la ACTIVA
     // por parcial y el sistema la arma en el navegador. Solo él.
     "boleta.activar",
+    // PROMPT AD (2026-11-26): el registro por parcial lo sube dirección. Solo él.
+    "registro_parciales.cargar",
     // Fase 0 (Océano): lectura de ciclos. Sin ella
     // actionListarCiclosEscolares rechazaba al directivo.
     "ciclo.ver",

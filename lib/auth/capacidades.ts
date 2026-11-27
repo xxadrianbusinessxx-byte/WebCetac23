@@ -60,6 +60,10 @@ export const CAPACIDADES = [
   // plantel, un grado o un grupo. VERLA no es esta capacidad: es `calificacion.ver`
   // con su alcance, y el alumno solo la ve si hay una activación que lo cubra.
   "boleta.activar",
+  // 2026-11-26 (PROMPT AD): subir el libro del registro por parcial (el de SISEMS),
+  // una hoja por grupo. ACTIVARLO para la familia es `boleta.activar`, con
+  // documento «registro_parciales»; VERLO, `calificacion.ver` con su alcance.
+  "registro_parciales.cargar",
   // Carga académica
   "carga_academica.aplicar",
   // Ciclo

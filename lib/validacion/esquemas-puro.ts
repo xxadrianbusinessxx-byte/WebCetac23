@@ -477,6 +477,8 @@ export const esquemaBoletaAlumno = v.object(
 
 export const esquemaActivarBoleta = v.object(
   {
+    // PROMPT AD: «boleta» o «registro_parciales»; vacío = boleta. Lo valida `validarActivacion`.
+    documento: textoOpcional("El documento no es válido.", 40),
     evaluacionId: textoOpcional("El parcial no es válido.", 64),
     alcance: textoOpcional("Elige para quién se activa.", 20),
     grado: textoOpcional("El grado no es válido.", 20),
@@ -493,4 +495,49 @@ export const esquemaDesactivarBoleta = v.object(
 export const esquemaGrupoBoleta = v.object(
   { grupoId: textoOpcional("El grupo no es válido.", 64) },
   "Elige el grupo.",
+);
+
+/**
+ * `registro-parciales.ts` (PROMPT AD, 2026-11-26) — el libro del registro por
+ * parcial. El navegador lo lee con SheetJS y manda SOLO la cuadrícula de valores
+ * (el archivo pesa 1,3 MB por el logo y una Server Action admite 1 MB). Aquí van la
+ * FORMA y las cotas de cordura; qué vale cada celda lo decide
+ * `registro-parciales-puro.ts`. Los números son los de `LIMITES_LIBRO`, pero no se
+ * importan: este módulo solo importa valibot.
+ */
+const MSJ_LIBRO = "El archivo no tiene la forma del registro de calificaciones.";
+const celdaLibro = v.union(
+  [v.pipe(v.string(MSJ_LIBRO), v.maxLength(500, "Una celda del libro trae demasiado texto.")), v.number(MSJ_LIBRO), v.boolean(MSJ_LIBRO), v.null()],
+  MSJ_LIBRO,
+);
+const hojaLibro = v.object(
+  {
+    nombre: v.pipe(v.string(MSJ_LIBRO), v.maxLength(100, "El nombre de una hoja es demasiado largo.")),
+    celdas: v.pipe(
+      v.array(v.pipe(v.array(celdaLibro, MSJ_LIBRO), v.maxLength(60, "Una hoja trae más de 60 columnas.")), MSJ_LIBRO),
+      v.maxLength(120, "Una hoja trae más de 120 filas."),
+    ),
+  },
+  MSJ_LIBRO,
+);
+
+export const esquemaLibroRegistro = v.object(
+  {
+    archivo: textoOpcional("El nombre del archivo es demasiado largo.", 255),
+    hojas: v.pipe(v.array(hojaLibro, MSJ_LIBRO), v.maxLength(30, "El archivo trae más de 30 hojas.")),
+  },
+  MSJ_LIBRO,
+);
+
+export const esquemaHojaRegistro = v.object(
+  {
+    archivo: textoOpcional("El nombre del archivo es demasiado largo.", 255),
+    hoja: hojaLibro,
+  },
+  MSJ_LIBRO,
+);
+
+export const esquemaRegistroAlumno = v.object(
+  { curp: textoOpcional("La CURP no es válida.", 40) },
+  "Falta el alumno.",
 );

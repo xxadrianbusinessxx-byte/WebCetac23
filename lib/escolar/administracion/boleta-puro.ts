@@ -44,9 +44,31 @@ export const TEXTO_SIN_CARRERA = "Sin carrera";
 export const ALCANCES_BOLETA = ["plantel", "grado", "grupo"] as const;
 export type AlcanceBoleta = (typeof ALCANCES_BOLETA)[number];
 
+/**
+ * Qué documento activa una fila de `boletas_activacion` (PROMPT AD, 2026-11-26):
+ * la boleta del PROMPT X o el registro por parcial que sube dirección. Cada uno
+ * tiene su propia vigente por alcance; activar uno no toca el otro.
+ */
+export const DOCUMENTOS_ACTIVABLES = ["boleta", "registro_parciales"] as const;
+export type DocumentoActivable = (typeof DOCUMENTOS_ACTIVABLES)[number];
+
+export const ROTULO_DOCUMENTO: Record<DocumentoActivable, string> = {
+  boleta: "Boleta",
+  registro_parciales: "Registro de calificaciones",
+};
+
+/** Lista BLANCA. Vacío = «boleta»: así llamaba todo lo anterior al PROMPT AD. */
+export function leerDocumentoActivable(valor: string | null | undefined): DocumentoActivable | null {
+  const v = String(valor ?? "").trim();
+  if (!v) return "boleta";
+  return (DOCUMENTOS_ACTIVABLES as readonly string[]).includes(v) ? (v as DocumentoActivable) : null;
+}
+
 /** Una fila VIGENTE de `boletas_activacion`, con los nombres del dominio. */
 export type ActivacionBoleta = {
   id: string;
+  /** Opcional para no romper a quien arma activaciones sin él: sin él, es «boleta». */
+  documento?: DocumentoActivable;
   evaluacionId: string;
   alcance: AlcanceBoleta;
   grado: string | null;
@@ -233,6 +255,8 @@ export function elegirParcialBoleta(o: {
 /* ── Activar ────────────────────────────────────────────────────────────── */
 
 export type EntradaActivacion = {
+  /** Vacío o ausente = «boleta» (lo que mandaba todo lo anterior al PROMPT AD). */
+  documento?: string;
   evaluacionId: string;
   alcance: string;
   grado: string;
@@ -240,6 +264,7 @@ export type EntradaActivacion = {
 };
 
 export type ActivacionValida = {
+  documento: DocumentoActivable;
   evaluacionId: string;
   alcance: AlcanceBoleta;
   grado: string | null;
@@ -256,6 +281,8 @@ export function validarActivacion(
   e: EntradaActivacion,
   ciclo: { parciales: readonly { id: string }[]; grupos: readonly GrupoBoleta[] },
 ): { ok: true; datos: ActivacionValida } | { ok: false; error: string } {
+  const documento = leerDocumentoActivable(e.documento);
+  if (!documento) return { ok: false, error: "Elige qué documento se activa." };
   const evaluacionId = e.evaluacionId.trim();
   if (!evaluacionId) return { ok: false, error: "Elige el parcial." };
   if (!ciclo.parciales.some((p) => p.id === evaluacionId)) {
@@ -264,14 +291,14 @@ export function validarActivacion(
   const alcance = e.alcance.trim() as AlcanceBoleta;
   if (!ALCANCES_BOLETA.includes(alcance)) return { ok: false, error: "Elige para quién se activa." };
 
-  if (alcance === "plantel") return { ok: true, datos: { evaluacionId, alcance, grado: null, grupoId: null } };
+  if (alcance === "plantel") return { ok: true, datos: { documento, evaluacionId, alcance, grado: null, grupoId: null } };
 
   if (alcance === "grado") {
     const grado = e.grado.trim().toUpperCase();
     if (!grado) return { ok: false, error: "Elige el grado." };
     const real = gradosDelCiclo(ciclo.grupos).find((g) => normalizarGrado(g) === normalizarGrado(grado));
     if (!real) return { ok: false, error: "Ese grado no tiene grupos en el ciclo operativo." };
-    return { ok: true, datos: { evaluacionId, alcance, grado: real, grupoId: null } };
+    return { ok: true, datos: { documento, evaluacionId, alcance, grado: real, grupoId: null } };
   }
 
   const grupoId = e.grupoId.trim();
@@ -279,7 +306,15 @@ export function validarActivacion(
   if (!ciclo.grupos.some((g) => g.id === grupoId)) {
     return { ok: false, error: "Ese grupo no es del ciclo operativo." };
   }
-  return { ok: true, datos: { evaluacionId, alcance, grado: null, grupoId } };
+  return { ok: true, datos: { documento, evaluacionId, alcance, grado: null, grupoId } };
+}
+
+/** Solo las activaciones de UN documento: la boleta no ve las del registro, ni al revés. */
+export function activacionesDe<T extends Pick<ActivacionBoleta, "documento">>(
+  activas: readonly T[],
+  documento: DocumentoActivable,
+): T[] {
+  return activas.filter((a) => (a.documento ?? "boleta") === documento);
 }
 
 /* ── Rótulos de los selectores y de la lista de vigentes ────────────────── */

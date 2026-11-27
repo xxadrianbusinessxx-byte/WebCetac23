@@ -13,10 +13,12 @@
 
 <!-- GENERADO: no editar a mano, lo reescribe scripts/gen-rumbo.mjs -->
 Contexto, no alcance: nada de esto entra en tu tarea si el prompt no lo nombra.
-- **Rama y HEAD:** main · e662b33
+- **Rama y HEAD:** main · 67501ee
 
 ## Qué cerró (últimos 10 commits)
 
+- 67501ee · El profesor ve la asistencia de su materia aunque la capture otro
+- 0767b97 · Subir asistencia probado con sesión real: 1RO A, Ciencias Naturales I, p…
 - e662b33 · Asistencia toma la forma de calificaciones: catálogo y una tarjeta
 - 44d9c48 · Pedir un archivo se hace de una sola forma en todo el portal
 - 738d897 · El comentario personal del alumno se puede escribir, y solo tres lo escr…
@@ -25,8 +27,6 @@ Contexto, no alcance: nada de esto entra en tu tarea si el prompt no lo nombra.
 - a1f1546 · Subir asistencia es capturar: ya no le da la materia a quien sube
 - 29ef742 · Servicio Escolar pasa a capturar asistencia, sin quitarle la materia a n…
 - c51b03b · El portal se puede enlazar: pestaña, apartado y modo viven en la direcci…
-- 1511684 · Toda la mensajería del portal sale del mapa: ningún rol ve Chat ni Mensa…
-- 100f675 · Prompt e informe: PROMPT_AC / INFORME-PROMPT-AC.
 
 ## Lo que más pesa hoy
 

@@ -172,10 +172,11 @@ Leyenda de celdas — **esta notación es normativa**, la matriz implementada se
 | `documento.eliminar` | Eliminar documento | ✅ | ✅ | ✅ | X | X | ✅ | X |
 | `documento.gestionar_carpetas` | Crear, renombrar, eliminar carpetas | ✅ | X | ✅ | X | X | ✅ | X |
 | `documento.asignar_permisos` | Dar y quitar acceso a profesores | ✅ | X | ✅ | X | X | ✅ | X |
-| `calificacion.ver` | Ver materia, registro y boleta (9 actions; la boleta generada del PROMPT X, con su alcance: la familia solo con activación, el maestro nada) | ✅ | ✅ | X | ✅ | ✅ | ✅ | X |
+| `calificacion.ver` | Ver materia, registro y boleta (10 actions; la boleta generada del PROMPT X y el registro por parcial del PROMPT AD, con su alcance: la familia solo con activación, el maestro nada) | ✅ | ✅ | X | ✅ | ✅ | ✅ | X |
 | `calificacion.subir` | Subir Excel de materia y registro (4 actions) | ✅ | ✅ | X | X | X | X | X |
 | `calificacion.eliminar` | Eliminar calificaciones de una materia | ✅ | ✅ | X | X | X | X | X |
-| `boleta.activar` | **2026-10-24 (PROMPT X)**: activar y desactivar la boleta de un parcial para el plantel, un grado o un grupo, y consultar la de cualquier alumno. Verla es `calificacion.ver` + alcance; el alumno y el tutor, solo con activación. | ✅ | X | X | X | X | X | X |
+| `boleta.activar` | **2026-10-24 (PROMPT X)**: activar y desactivar la boleta de un parcial para el plantel, un grado o un grupo, y consultar la de cualquier alumno. Verla es `calificacion.ver` + alcance; el alumno y el tutor, solo con activación. **2026-11-26 (PROMPT AD)**: también activa el registro por parcial (documento `registro_parciales`), aparte de la boleta. | ✅ | X | X | X | X | X | X |
+| `registro_parciales.cargar` | **2026-11-26 (PROMPT AD)**: subir el libro del registro de calificaciones por parcial (el de SISEMS), hoja por hoja, y ver el recibo de las cargas. Verlo es `calificacion.ver` + alcance; la familia, solo con la activación del registro. | ✅ | X | X | X | X | X | X |
 | `noticia.publicar` | Publicar noticia de portada | ✅ | X | ✅ | X | X | X | X |
 | `portada.ver` | Alumnos estrella y noticias de inicio | público | público | público | público | público | público | ✅ |
 | `actividad.ver` | Ver las actividades (tareas) de una materia y su estado. El alcance —qué materias— lo resuelve la action, no la capacidad. | ✅ | ✅ | X | ✅ | ✅ | X | X |
@@ -207,7 +208,7 @@ Leyenda de celdas — **esta notación es normativa**, la matriz implementada se
 ## 5. Inventario completo
 
 <!-- INVENTARIO:INICIO -->
-Generado por `npm run gen:matriz` — **no editar a mano**. 218 Server Actions.
+Generado por `npm run gen:matriz` — **no editar a mano**. 222 Server Actions.
 
 ### `actividades.ts`
 
@@ -535,6 +536,15 @@ Generado por `npm run gen:matriz` — **no editar a mano**. 218 Server Actions.
 | `actionReponerClaveAccesoProfesor` | exigir: profesor.ver_credenciales_acceso | `profesor.ver_credenciales_acceso` |
 | `actionListarProfesoresCredenciales` | exigir: profesor.ver_credenciales_acceso | `profesor.ver_credenciales_acceso` |
 | `actionCambiarDebeCambiarCredencialesProfesor` | exigir: profesor.forzar_cambio_clave | `profesor.forzar_cambio_clave` |
+
+### `registro-parciales.ts`
+
+| Action | Guardia hoy | Capacidad |
+|---|---|---|
+| `actionPrevisualizarRegistro` | exigir: registro_parciales.cargar | `registro_parciales.cargar` |
+| `actionCargarHojaRegistro` | exigir: registro_parciales.cargar | `registro_parciales.cargar` |
+| `actionUltimasCargasRegistro` | exigir: registro_parciales.cargar | `registro_parciales.cargar` |
+| `actionRegistroAlumno` | exigir: calificacion.ver | `calificacion.ver` |
 
 ### `roster.ts`
 
