@@ -278,3 +278,50 @@ export function decidirHistorialProfesor(
   const atendida = solicitud.estado !== "pendiente" || materias.length > 0;
   return { visible: leCorresponde && atendida, materias };
 }
+
+// ── Ventana de justificación (PROMPT AE, decisión 8, 2026-11-27) ───────────
+// Una falta se puede justificar hasta el FIN DEL PARCIAL que contiene su fecha
+// (`periodos_evaluacion.fecha_fin`). Aplica a la solicitud del tutor/directivo
+// y a la justificación del profesor/directivo, venga la falta de Excel o de QR.
+// Si ningún parcial con fechas contiene el día, no hay límite que aplicar (no
+// se inventa uno): la falta sigue justificable como hasta hoy.
+
+/** Lo que la regla necesita de un parcial. */
+export type ParcialConFechas = {
+  nombre?: string | null;
+  fecha_inicio: string | null;
+  fecha_fin: string | null;
+  activo?: boolean | null;
+};
+
+/** `fecha_fin` (YYYY-MM-DD) del parcial que contiene `fecha`, o null. */
+export function fechaLimiteJustificacion(
+  fecha: string,
+  parciales: readonly ParcialConFechas[],
+): string | null {
+  const dia = fecha.slice(0, 10);
+  for (const p of parciales) {
+    const ini = (p.fecha_inicio ?? "").slice(0, 10);
+    const fin = (p.fecha_fin ?? "").slice(0, 10);
+    if (!ini || !fin) continue;
+    if (ini <= dia && dia <= fin) return fin;
+  }
+  return null;
+}
+
+/** ¿Se puede justificar hoy (`hoy`, YYYY-MM-DD del plantel) la falta de `fecha`? */
+export function validarVentanaJustificacion(
+  fecha: string,
+  parciales: readonly ParcialConFechas[],
+  hoy: string,
+): { ok: true; fechaLimite: string | null } | { ok: false; error: string; fechaLimite: string } {
+  const limite = fechaLimiteJustificacion(fecha, parciales);
+  if (limite && hoy.slice(0, 10) > limite) {
+    return {
+      ok: false,
+      fechaLimite: limite,
+      error: `El plazo para justificar esta falta terminó el ${limite}, al cerrar su parcial.`,
+    };
+  }
+  return { ok: true, fechaLimite: limite };
+}

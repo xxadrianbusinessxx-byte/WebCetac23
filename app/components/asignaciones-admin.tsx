@@ -11,6 +11,7 @@
  * acciones devuelven el error controlado de esquema pendiente.
  */
 import { useEffect, useMemo, useState } from "react";
+import { SolicitudesAsignacionPanel } from "@/app/components/solicitudes-asignacion-panel";
 import {
   actionCrearAsignacionProfesor,
   actionDesactivarAsignacionProfesor,
@@ -210,6 +211,9 @@ export function AsignacionesProfesorAdmin() {
         Identidad estructural: PROFESORES.ID. La CLAVE solo es dato histórico.
         El técnico asigna en volumen: 20 profesores × 24 grupos × 241 materias.
       </p>
+
+      {/* PROMPT AE — lo que piden los profesores desde la app de pase de lista. */}
+      <SolicitudesAsignacionPanel />
 
       {mensaje && (
         <p

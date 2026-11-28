@@ -518,6 +518,9 @@ export type GrupoMateriaParaAsignacion = {
   tablaLegacy: string | null;
   /** Dueño ACTIVO hoy (2026-11-17), o null. Asignar la materia a otro lo reemplaza. */
   profesorActual: { id: number; nombre: string } | null;
+  /** PROMPT AE (2026-11-27, aditivo): para filtrar por ciclo (`periodos.id`, R5) y agrupar por grupo. */
+  periodoId: string | null;
+  grupoId: string | null;
 };
 
 /**
@@ -608,6 +611,8 @@ export async function listarGruposMateriasParaAsignacion(
         ? (periodoPorId.get(grupo.periodo_id) ?? "—")
         : "—",
       tablaLegacy: g.tabla_legacy ?? null,
+      periodoId: grupo?.periodo_id ?? null,
+      grupoId: grupo?.id ?? null,
       profesorActual: (() => {
         const id = duenos.get(g.id);
         if (id === undefined) return null;

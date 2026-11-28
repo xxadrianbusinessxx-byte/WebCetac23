@@ -244,5 +244,24 @@ console.log("12) El dueño es el profesor ASIGNADO, no quien capturó (2026-11-1
   ok("no muta la entrada", capturadoPorServicio[0].profesorId === SERVICIO);
 }
 
+// ── PROMPT AE (decisión 8): justificable hasta el fin del parcial ──────────
+{
+  const P = [
+    { nombre: "Parcial 1", fecha_inicio: "2026-08-25", fecha_fin: "2026-09-30" },
+    { nombre: "Parcial 2", fecha_inicio: "2026-10-01", fecha_fin: "2026-11-15" },
+    { nombre: "Sin fechas", fecha_inicio: null, fecha_fin: null },
+  ];
+  ok("la falta del 10-sep vence el 30-sep", J.fechaLimiteJustificacion("2026-09-10", P) === "2026-09-30");
+  ok("el primer día del parcial 2 vence el 15-nov", J.fechaLimiteJustificacion("2026-10-01", P) === "2026-11-15");
+  ok("una fecha fuera de todo parcial no tiene límite", J.fechaLimiteJustificacion("2026-12-20", P) === null);
+  ok("dentro del plazo: ok", J.validarVentanaJustificacion("2026-10-05", P, "2026-11-01").ok === true);
+  ok("el ÚLTIMO día del parcial todavía se puede", J.validarVentanaJustificacion("2026-10-05", P, "2026-11-15").ok === true);
+  const vencida = J.validarVentanaJustificacion("2026-10-05", P, "2026-11-16");
+  ok("un día después del cierre: rechazada", vencida.ok === false && vencida.fechaLimite === "2026-11-15");
+  ok("el mensaje dice la fecha límite", vencida.ok === false && vencida.error.includes("2026-11-15"));
+  ok("sin parcial que la contenga: nunca vence", J.validarVentanaJustificacion("2026-12-20", P, "2027-06-01").ok === true);
+  ok("acepta timestamps (corta a la fecha)", J.fechaLimiteJustificacion("2026-09-10T08:00:00", P) === "2026-09-30");
+}
+
 console.log(`Resultado: ${pasadas} pasadas, ${fallidas} fallidas`);
 if (fallidas > 0) process.exit(1);

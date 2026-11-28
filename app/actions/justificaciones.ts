@@ -64,6 +64,7 @@ import {
   registrarJustificacionesDeMateria,
   type JustificacionHistorialProfesor,
   type JustificacionParaProfesor,
+  validarVentanaJustificacionDe,
 } from "@/lib/escolar/asistencia/justificacion-dias";
 import { esUuid } from "@/lib/escolar/asistencia/atribucion-profesor";
 
@@ -181,6 +182,9 @@ export async function actionSolicitarJustificacionConArchivo(
   }
 
   const supabase = await createClient();
+  // PROMPT AE (decisión 8): solo hasta el fin del parcial de esa falta.
+  const ventana = await validarVentanaJustificacionDe(supabase, fecha);
+  if (!ventana.ok) return ventana;
   if (!(await sesionAutorizaCurp(supabase, sesion, curp))) {
     return { ok: false, error: "No tienes relación con ese alumno." };
   }
@@ -296,6 +300,8 @@ export async function actionAprobarJustificacion(
   if (fila.estado !== "pendiente") {
     return { ok: false, error: `La justificación ya fue ${fila.estado}.` };
   }
+  const ventana = await validarVentanaJustificacionDe(supabase, fila.fecha);
+  if (!ventana.ok) return ventana;
 
   const marcado = await marcarEstadoJustificacion(supabase, justificacionId, {
     estado: "aprobada",
@@ -578,6 +584,8 @@ export async function actionJustificarMateriasProfesor(input: {
   if (solicitud.estado !== "pendiente") {
     return { ok: false, error: `La solicitud ya fue ${solicitud.estado} por la dirección.` };
   }
+  const ventana = await validarVentanaJustificacionDe(supabase, solicitud.fecha);
+  if (!ventana.ok) return ventana;
 
   // Recalcular en el servidor qué puede justificar ESTE profesor ese día.
   const dias = await cargarDiasAJustificar(supabase, [

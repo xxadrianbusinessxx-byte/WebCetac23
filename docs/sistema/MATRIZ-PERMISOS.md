@@ -208,7 +208,7 @@ Leyenda de celdas — **esta notación es normativa**, la matriz implementada se
 ## 5. Inventario completo
 
 <!-- INVENTARIO:INICIO -->
-Generado por `npm run gen:matriz` — **no editar a mano**. 225 Server Actions.
+Generado por `npm run gen:matriz` — **no editar a mano**. 234 Server Actions.
 
 ### `actividades.ts`
 
@@ -441,6 +441,14 @@ Generado por `npm run gen:matriz` — **no editar a mano**. 225 Server Actions.
 | `actionDiagnosticoEliminarCiclo` | exigir: ciclo.eliminar | `ciclo.eliminar` |
 | `actionEliminarCiclo` | exigir: ciclo.eliminar | `ciclo.eliminar` |
 
+### `fuera-de-escuela.ts`
+
+| Action | Guardia hoy | Capacidad |
+|---|---|---|
+| `actionEstadoFueraDeEscuela` | exigir: alumno.ver_perfil | `alumno.ver_perfil` |
+| `actionMarcarFueraDeEscuela` | exigir: alumno.marcar_fuera_escuela | `alumno.marcar_fuera_escuela` |
+| `actionQuitarFueraDeEscuela` | exigir: alumno.quitar_fuera_escuela | `alumno.quitar_fuera_escuela` |
+
 ### `home.ts`
 
 | Action | Guardia hoy | Capacidad |
@@ -516,6 +524,17 @@ Generado por `npm run gen:matriz` — **no editar a mano**. 225 Server Actions.
 | `actionBandejaInterna` | exigir: mensaje_interno.usar | `mensaje_interno.usar` |
 | `actionHiloInterno` | exigir: mensaje_interno.usar | `mensaje_interno.usar` |
 | `actionEnviarMensajeInterno` | exigir: mensaje_interno.usar | `mensaje_interno.usar` |
+
+### `mis-materias.ts`
+
+| Action | Guardia hoy | Capacidad |
+|---|---|---|
+| `actionListarMisMaterias` | exigir: materia.tomar_propia | `materia.tomar_propia` |
+| `actionTomarMateria` | exigir: materia.tomar_propia | `materia.tomar_propia` |
+| `actionSoltarMateria` | exigir: materia.tomar_propia | `materia.tomar_propia` |
+| `actionSolicitarCambioMateria` | exigir: materia.tomar_propia | `materia.tomar_propia` |
+| `actionListarSolicitudesAsignacion` | exigir: asignacion.ver | `asignacion.ver` |
+| `actionCerrarSolicitudAsignacion` | exigir: asignacion.editar | `asignacion.editar` |
 
 ### `noticias.ts`
 

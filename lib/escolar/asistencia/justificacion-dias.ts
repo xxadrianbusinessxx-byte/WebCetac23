@@ -8,6 +8,9 @@ import {
 import { materiasDelAlumno } from "../materia/calificaciones.ts";
 import { listarDuenosActivosDeMaterias } from "../catalogo/asignaciones-profesor.ts";
 import { listarJustificacionesConDetalle } from "./justificaciones.ts";
+import { resolverOperativoConParciales } from "../ciclo/evaluaciones.ts";
+import { hoyEnElPlantel } from "../administracion/hora-plantel-puro.ts";
+import { validarVentanaJustificacion } from "./justificaciones-puro.ts";
 import {
   asignarDuenoPorMateria,
   decidirHistorialProfesor,
@@ -324,4 +327,21 @@ export async function historialJustificacionesProfesor(
     });
   }
   return { ok: true, historial };
+}
+
+
+/**
+ * PROMPT AE (decisión 8) — ¿sigue abierta la ventana para justificar la falta
+ * de `fecha`? Lee los parciales del ciclo operativo (con caché de referencia) y
+ * aplica `validarVentanaJustificacion` con la fecha de HOY en el plantel. Si el
+ * ciclo no se puede resolver, no se inventa un límite.
+ */
+export async function validarVentanaJustificacionDe(
+  supabase: SupabaseClient,
+  fecha: string,
+): Promise<{ ok: true; fechaLimite: string | null } | { ok: false; error: string }> {
+  const op = await resolverOperativoConParciales(supabase, { cache: true });
+  const parciales = op.ok ? op.parciales : [];
+  const r = validarVentanaJustificacion(fecha, parciales, hoyEnElPlantel(new Date()));
+  return r.ok ? r : { ok: false, error: r.error };
 }

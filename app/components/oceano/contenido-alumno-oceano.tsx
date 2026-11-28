@@ -23,6 +23,7 @@ import type { VistaCalificacionesAlumno } from "@/app/actions/calificaciones-nor
 import { actionGuardarCamposPersonales } from "@/app/actions/etiquetas-dinamicas";
 import { MensajesTutorPanel } from "@/app/components/mensajes-tutor-panel";
 import { NumeroControlAlumno } from "./numero-control-alumno";
+import { FueraDeEscuelaAlumno } from "./fuera-de-escuela-alumno";
 import { ComentarioPersonalAlumno } from "./comentario-personal-alumno";
 import { HistorialSeguimientoMedico } from "./historial-seguimiento-medico";
 import { AsistenciaTabularAlumno } from "./asistencia-tabular-alumno";
@@ -591,6 +592,9 @@ export function ContenidoAlumnoOceano({
   if (pieza === "perfil-informacion-personal") {
     return (
       <div className="flex flex-col gap-4">
+        {/* PROMPT AE — la marca «fuera de escuela»: se dibuja solo si está
+            marcado o si quien mira puede marcar (lo dice el servidor). */}
+        <FueraDeEscuelaAlumno key={`fe-${curp}`} curp={curp} />
         {/* Fase 3.1 — foto e identidad del propio alumno (CLAVE y CURP). Son
             lecturas de lo que la action ya devolvía a /perfil. */}
         <Tira>

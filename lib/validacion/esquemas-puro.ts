@@ -547,3 +547,33 @@ export const esquemaCredencialAlumno = v.object(
   { curp: textoOpcional("La CURP no es válida.", 40) },
   "Falta el alumno.",
 );
+
+// PROMPT AE (2026-11-27) — Mis materias, solicitudes al técnico y fuera de escuela.
+export const esquemaMateriaProfesor = v.object(
+  { grupoMateriaId: textoOpcional("La materia no es válida.", 64) },
+  "Falta la materia.",
+);
+
+export const esquemaSolicitudCambioMateria = v.object(
+  {
+    grupoMateriaId: textoOpcional("La materia no es válida.", 64),
+    motivo: textoOpcional("El motivo es demasiado largo.", 600),
+  },
+  "Faltan datos de la solicitud.",
+);
+
+export const esquemaCerrarSolicitudAsignacion = v.object(
+  {
+    solicitudId: textoOpcional("La solicitud no es válida.", 64),
+    estado: textoOpcional("El estado no es válido.", 20),
+  },
+  "Faltan datos de la solicitud.",
+);
+
+export const esquemaFueraDeEscuela = v.object(
+  {
+    curp: textoOpcional("La CURP no es válida.", 40),
+    motivo: textoOpcional("El motivo es demasiado largo.", 300),
+  },
+  "Falta el alumno.",
+);
