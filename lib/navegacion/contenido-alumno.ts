@@ -32,6 +32,8 @@ export type PiezaAlumno =
   | "perfil-registro-calificaciones"
   // PROMPT X (2026-10-24) — la boleta generada, activada por parcial.
   | "perfil-boleta"
+  // PROMPT AE (2026-11-27) — la credencial con QR.
+  | "perfil-credencial"
   // Fase 3 — contenido nuevo (cierra el alumno en /oceano).
   | "perfil-notificaciones"
   | "perfil-seguimiento-semestral"
@@ -65,6 +67,7 @@ const HUECOS: Readonly<Record<string, PiezaAlumno>> = {
   // PROMPT X: «Estatus académico» (el registro legacy) pasó a ser «Boleta». La
   // pieza del registro y su componente se quedan, sin hueco: se retiran aparte (R8).
   "perfil/boleta": "perfil-boleta",
+  "perfil/credencial": "perfil-credencial",
   "perfil/mensajes-tutor": "perfil-mensajes-tutor",
 };
 

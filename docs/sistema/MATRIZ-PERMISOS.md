@@ -208,7 +208,7 @@ Leyenda de celdas — **esta notación es normativa**, la matriz implementada se
 ## 5. Inventario completo
 
 <!-- INVENTARIO:INICIO -->
-Generado por `npm run gen:matriz` — **no editar a mano**. 222 Server Actions.
+Generado por `npm run gen:matriz` — **no editar a mano**. 225 Server Actions.
 
 ### `actividades.ts`
 
@@ -365,6 +365,14 @@ Generado por `npm run gen:matriz` — **no editar a mano**. 222 Server Actions.
 | `actionCargarMateriasDesdeCatalogo` | exigir: ciclo.clonar_contexto | `ciclo.clonar_contexto` |
 | `actionPrevisualizarRepararTablaLegacy` | exigir: ciclo.reparar_tabla_legacy | `ciclo.reparar_tabla_legacy` |
 | `actionRepararTablaLegacy` | exigir: ciclo.reparar_tabla_legacy | `ciclo.reparar_tabla_legacy` |
+
+### `credenciales.ts`
+
+| Action | Guardia hoy | Capacidad |
+|---|---|---|
+| `actionCredencialAlumno` | exigir: credencial.ver_propia | `credencial.ver_propia` |
+| `actionCredencialAlumnoGestion` | exigir: credencial.gestionar | `credencial.gestionar` |
+| `actionRegenerarCredencial` | exigir: credencial.gestionar | `credencial.gestionar` |
 
 ### `documentos.ts`
 

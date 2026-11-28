@@ -40,6 +40,7 @@ import type { VistaRegistroAlumno } from "@/lib/escolar/alumno/registro-alumno";
 import { DocumentosPanel } from "@/app/components/documentos-panel";
 import { ActividadesPanel } from "@/app/components/actividades-panel";
 import { BoletaAlumnoPanel } from "@/app/components/boleta-vista";
+import { CredencialQrPanel } from "@/app/components/credencial-qr-panel";
 import { SesionesProgramadasPanel } from "@/app/components/sesiones-programadas-panel";
 import { SolicitudesConstanciaPanel } from "@/app/components/solicitudes-constancia-panel";
 import type { MateriaConNombreVisible } from "@/lib/escolar/materia/nombres-visibles";
@@ -448,6 +449,12 @@ export function ContenidoAlumnoOceano({
   // boleta del anterior bajo el nombre del nuevo.
   if (pieza === "perfil-boleta") {
     return <BoletaAlumnoPanel key={curp} curp={curp} />;
+  }
+
+  // PROMPT AE (2026-11-27) — la credencial con QR. `key` por CURP por la misma
+  // razón que la boleta: al cambiar de hijo no se queda la del anterior.
+  if (pieza === "perfil-credencial") {
+    return <CredencialQrPanel key={curp} curp={curp} />;
   }
 
   if (pieza === "materias-calificacion") {

@@ -541,3 +541,9 @@ export const esquemaRegistroAlumno = v.object(
   { curp: textoOpcional("La CURP no es válida.", 40) },
   "Falta el alumno.",
 );
+
+// PROMPT AE (2026-11-27) — credencial con QR: ver la de un alumno o regenerarla.
+export const esquemaCredencialAlumno = v.object(
+  { curp: textoOpcional("La CURP no es válida.", 40) },
+  "Falta el alumno.",
+);

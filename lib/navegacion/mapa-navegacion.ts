@@ -144,6 +144,9 @@ const PERFIL_ALUMNO: Pestana = {
     // 2026-09-25: el sistema de citas aplicado a la constancia de estudios —
     // asunto, motivo y día para recogerla—. Solo Administración escolar la acepta.
     act("constancias", "Constancias de estudios"),
+    // PROMPT AE (2026-11-27): la credencial con QR que el profesor escanea al
+    // pasar lista. Se descarga e imprime desde aquí.
+    act("credencial", "Credencial"),
   ],
 };
 
@@ -374,6 +377,9 @@ const EXPEDIENTE: Pestana = {
     act("seguimiento-semestral", "Seguimiento semestral"),
     act("seguimiento-medico", "Seguimiento médico"),
     act("notificaciones", "Notificaciones", ["Comentarios", "Justificaciones", "Reportes"]),
+    // PROMPT AE (2026-11-27): la MISMA pieza que ve el alumno; aquí además se
+    // regenera (`credencial.gestionar`), lo que revoca la anterior.
+    act("credencial", "Credencial"),
     // Sin «Sesiones programadas»: su pieza lista las citas de la CURP de la
     // SESIÓN y ofrece «Solicitar cita», que este rol no tiene. Enseñarla aquí
     // sería una lista siempre vacía con un botón que el servidor rechaza.

@@ -21,6 +21,7 @@ import { necesitaAlumno, type PiezaAdministracion } from "@/lib/navegacion/conte
 import { AvisoBuscarAlumno } from "./buscador-expediente-oceano";
 import { ContenidoAlumnoOceano, type DatosAlumnoOceano } from "./contenido-alumno-oceano";
 import { NumeroControlAlumno } from "./numero-control-alumno";
+import { CredencialQrPanel } from "@/app/components/credencial-qr-panel";
 
 export type DatosAdministracionOceano = {
   /** Expediente del alumno elegido, resuelto por el servidor. null = ninguno abierto. */
@@ -46,6 +47,11 @@ export function ContenidoAdministracionOceano({
 
   switch (pieza.tipo) {
     case "alumno":
+      // PROMPT AE: la credencial es la MISMA pieza que ve la familia, en modo
+      // gestión: lee con `credencial.gestionar` y ofrece «Regenerar».
+      if (pieza.pieza === "perfil-credencial") {
+        return <CredencialQrPanel key={alumno!.curp} curp={alumno!.curp} gestion />;
+      }
       // Las MISMAS piezas que ven el alumno y su tutor. Sin justificar desde el
       // calendario: este rol consulta las justificaciones, no las solicita.
       return <ContenidoAlumnoOceano pieza={pieza.pieza} modo={modo} permitirJustificacion={false} datos={alumno!} />;
