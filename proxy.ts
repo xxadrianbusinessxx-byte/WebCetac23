@@ -27,6 +27,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // PROMPT AE — el worker, el manifest y el .wasm del lector tampoco: no
+    // necesitan sesión y se piden en cada arranque de la app instalada.
+    "/((?!_next/static|_next/image|favicon.ico|sw-pase-lista\\.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|wasm|webmanifest)$).*)",
   ],
 };

@@ -122,6 +122,9 @@ export const esquemaLogin = v.object(
   {
     identificador: texto(MSJ.login),
     clave: textoSinRecortar(MSJ.login),
+    // PROMPT AE — a dónde volver tras entrar. Solo cuenta un valor de la lista
+    // blanca (`destinoTrasLogin`); cualquier otro se ignora.
+    volver: textoOpcional("", 40),
   },
   MSJ.login,
 );
