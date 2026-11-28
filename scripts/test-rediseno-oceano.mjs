@@ -616,6 +616,30 @@ eq(notif.notificacionesDeAlumno({ comentarios: [], justificaciones: [] }).length
 eq(notif.ETIQUETA_FUENTE.comentario, "Comentario", "rótulo de fuente: comentario");
 eq(notif.ETIQUETA_FUENTE.justificacion, "Justificación", "rótulo de fuente: justificación");
 
+// 2026-11-27 (PROMPT AE) — las FALTAS aún justificables son la CUARTA fuente.
+{
+  const linea = (nombre, clases, asistidas, justificadas = 0, tipo = "materia") => ({
+    tipo, nombre, clases, asistidas, clasesJustificadas: justificadas,
+  });
+  const DIAS = [
+    { fecha: "2026-11-20", materias: [linea("Matemáticas I", 2, 1), linea("Inglés I", 1, 1)] },
+    { fecha: "2026-11-21", materias: [linea("Física", 2, 0, 2), linea("Química", 1, null)] },
+    { fecha: "2026-11-02", materias: [linea("Historia", 1, 0)] },
+    { fecha: "2026-11-22", materias: [linea("Día completo", 3, 0, 0, "justificacion")] },
+  ];
+  const limite = (f) => (f >= "2026-11-09" ? "2026-12-11" : "2026-11-06");
+  const faltas = notif.faltasParaNotificar(DIAS, limite, "2026-11-27");
+  eq(faltas.length, 1, "solo Matemáticas: Inglés completo, Física justificada, Química pendiente, Historia vencida");
+  eq(faltas[0]?.materia, "Matemáticas I", "la falta es de Matemáticas I");
+  eq(faltas[0]?.fechaLimite, "2026-12-11", "con la fecha límite del parcial");
+  eq(notif.faltasParaNotificar(DIAS, () => null, "2026-11-27").length, 2, "sin límite conocido, también la de Historia");
+  const conFaltas = notif.notificacionesDeAlumno({ comentarios: [], justificaciones: [], faltas });
+  eq(conFaltas[0]?.fuente, "asistencia", "la falta entra con fuente «asistencia»");
+  ok(conFaltas[0]?.detalle.includes("1 de 2 clases") && conFaltas[0]?.detalle.includes("2026-12-11"), "el detalle dice cuántas y hasta cuándo");
+  eq(notif.fuenteDelModo(notif.MODO_ASISTENCIA), "asistencia", "«Faltas» filtra por faltas");
+  eq(notif.ETIQUETA_FUENTE.asistencia, "Falta", "rótulo de fuente: falta");
+}
+
 // 2026-10-01 — los reportes disciplinarios son la TERCERA fuente.
 const N_REPORTES = [
   { id: "r-a", fecha: "2026-09-09", motivo: "Mala conducta", gravedad: "media" },

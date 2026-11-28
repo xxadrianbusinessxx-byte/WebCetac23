@@ -27,6 +27,7 @@ import {
   TABLA_CLASES_IMPARTIDAS,
   TABLA_ETIQUETAS_PERSONALES,
   type TipoDiaCalendario,
+  TABLA_ASISTENCIA_BLOQUES,
 } from "../tables.ts";
 import {
   obtenerConteosHorarioMateria,
@@ -497,15 +498,17 @@ export async function analizarPlantillaAsistencia(
   }
   const clasesPreviasPorFecha = new Map<string, number>();
   const asistenciasPreviasPorClave = new Map<string, number>();
+  const fechasConQr = new Set<string>(); // PROMPT AE: días ya capturados con QR
   if (previoPorId && pidPrevio) {
     const { data: clasesPrevias } = await supabase
       .from(TABLA_CLASES_IMPARTIDAS)
-      .select("fecha, clases")
+      .select("fecha, clases, origen")
       .eq("grado", g)
       .eq("grupo", gr)
       .eq("grupo_materia_id", resMateria.grupoMateriaId);
-    for (const r of (clasesPrevias ?? []) as { fecha: string; clases: number }[]) {
+    for (const r of (clasesPrevias ?? []) as { fecha: string; clases: number; origen?: string | null }[]) {
       clasesPreviasPorFecha.set(r.fecha, r.clases);
+      if (r.origen === "qr") fechasConQr.add(r.fecha);
     }
 
     const { data: asistenciasPrevias } = await supabase
@@ -745,6 +748,7 @@ export async function analizarPlantillaAsistencia(
         fuenteClases,
         usaHorario,
         aviso: avisoClases,
+        diasConQr: [...new Set(clasesImpartidas.map((f) => f.fecha))].filter((f) => fechasConQr.has(f)).sort(),
       },
     },
   };
@@ -859,6 +863,15 @@ export async function confirmarAsistencias(
     return { ok: false, error: ERROR_ATRIBUCION_MATERIA_NO_RESUELTA };
   }
 
+  // PROMPT AE (decisión 11) — días ya capturados con QR: se avisa y se pregunta.
+  const diasConQr = plan.resumen.diasConQr ?? [];
+  if (diasConQr.length > 0 && !ctx.reemplazarQr) {
+    return {
+      ok: false,
+      error: `Estos días ya tienen asistencia capturada con QR: ${diasConQr.join(", ")}. Confirma que quieres reemplazarla.`,
+    };
+  }
+
   // Decisión pura de escritura (filas enriquecidas + claves de conflicto).
   const atribuido = atribuirMateriaAlPlan(
     { clasesImpartidas: plan.clasesImpartidas, asistencias: plan.asistencias },
@@ -870,11 +883,26 @@ export async function confirmarAsistencias(
   );
   if (!atribuido.ok) return atribuido;
 
+  // PROMPT AE — al reemplazar días de QR, su detalle por bloque se borra: es el
+  // detalle del resumen que el Excel sobrescribe (autorizado en el prompt).
+  if (diasConQr.length > 0) {
+    const { error: errBloques } = await supabase
+      .from(TABLA_ASISTENCIA_BLOQUES)
+      .delete()
+      .eq("grupo_materia_id", grupoMateriaId)
+      .in("fecha", diasConQr);
+    if (errBloques) return { ok: false, error: `Error al reemplazar los días de QR: ${errBloques.message}` };
+  }
+
   // PROMPT S (A3) — una sola petición UPSERT por tabla (cada petición de
   // PostgREST es una transacción). Orden: primero clases, después asistencias.
+  // PROMPT AE — cada fila dice que la escribió el Excel (`origen`).
   const { error: errClases } = await supabase
     .from(TABLA_CLASES_IMPARTIDAS)
-    .upsert(atribuido.clasesImpartidas, { onConflict: atribuido.conflictoClases });
+    .upsert(
+      atribuido.clasesImpartidas.map((f) => ({ ...f, origen: "excel" })),
+      { onConflict: atribuido.conflictoClases },
+    );
   if (errClases) {
     return { ok: false, error: `Error en clases impartidas: ${errClases.message}` };
   }
@@ -884,7 +912,10 @@ export async function confirmarAsistencias(
   // mismo archivo es idempotente.
   const { error: errAsist } = await supabase
     .from(TABLA_ASISTENCIA_ALUMNOS)
-    .upsert(atribuido.asistencias, { onConflict: atribuido.conflictoAsistencia });
+    .upsert(
+      atribuido.asistencias.map((f) => ({ ...f, origen: "excel" })),
+      { onConflict: atribuido.conflictoAsistencia },
+    );
   if (errAsist) {
     return {
       ok: false,

@@ -21,7 +21,12 @@
 import { useEffect, useState } from "react";
 import { actionObtenerJustificacionesDeAlumno } from "@/app/actions/justificaciones";
 import { actionListarReportesDeAlumno } from "@/app/actions/administracion";
+import { actionObtenerEstadosAsistenciaAlumno } from "@/app/actions/asistencias";
+import { fechaLimiteJustificacion } from "@/lib/escolar/asistencia/justificaciones-puro";
+import { hoyEnElPlantel } from "@/lib/escolar/administracion/hora-plantel-puro";
 import {
+  faltasParaNotificar,
+  type FaltaNotificacion,
   filtrarPorModo,
   hayPendiente,
   notificacionesDeAlumno,
@@ -59,6 +64,8 @@ export function NotificacionesAlumno({
 }) {
   const [justificaciones, setJustificaciones] = useState<FilaJustificacion[]>([]);
   const [reportes, setReportes] = useState<ReporteVisible[]>([]);
+  // PROMPT AE — las faltas aún justificables, calculadas del calendario de asistencia.
+  const [faltas, setFaltas] = useState<FaltaNotificacion[]>([]);
   const [cargando, setCargando] = useState(true);
   const [errores, setErrores] = useState<string[]>([]);
 
@@ -68,10 +75,22 @@ export function NotificacionesAlumno({
     void Promise.all([
       actionObtenerJustificacionesDeAlumno(curp),
       actionListarReportesDeAlumno(curp),
+      actionObtenerEstadosAsistenciaAlumno({ curp }),
     ])
-      .then(([j, r]) => {
+      .then(([j, r, a]) => {
         if (!activo) return;
         const fallos: string[] = [];
+        // Las faltas no suman un error propio: si no hay asistencia que leer,
+        // simplemente no hay faltas que avisar.
+        if (a.ok) {
+          setFaltas(
+            faltasParaNotificar(
+              a.dias,
+              (f) => fechaLimiteJustificacion(f, a.parciales),
+              hoyEnElPlantel(new Date()),
+            ),
+          );
+        }
         if (j.ok) setJustificaciones(j.justificaciones);
         else fallos.push(j.error);
         if (r.ok) setReportes(r.reportes);
@@ -97,6 +116,7 @@ export function NotificacionesAlumno({
       estado: j.estado,
     })),
     reportes,
+    faltas,
   });
   const visibles = filtrarPorModo(lista, modo);
   const avisoPendiente = hayPendiente(visibles)

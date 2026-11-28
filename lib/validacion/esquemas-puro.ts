@@ -577,3 +577,23 @@ export const esquemaFueraDeEscuela = v.object(
   },
   "Falta el alumno.",
 );
+
+// PROMPT AE (2026-11-27) — subida de un bloque del pase de lista. Las claves
+// se validan de verdad en el servidor (`normalizarClave`); aquí solo forma y tope.
+const listaClavesPase = v.pipe(
+  v.optional(v.array(v.pipe(v.string("Una clave no es válida."), v.maxLength(40, "Una clave no es válida."))), []),
+  v.maxLength(200, "El pase de lista trae demasiadas claves."),
+);
+
+export const esquemaSubirPaseLista = v.object(
+  {
+    loteId: textoOpcional("El lote no es válido.", 64),
+    grupoMateriaId: textoOpcional("La materia no es válida.", 64),
+    fecha: textoOpcional("La fecha no es válida.", 10),
+    bloque: v.pipe(v.number("El bloque no es válido."), v.integer("El bloque no es válido."), v.minValue(1, "El bloque no es válido."), v.maxValue(12, "El bloque no es válido.")),
+    presentes: listaClavesPase,
+    fueraDeEscuela: listaClavesPase,
+    reemplazar: v.optional(v.boolean("El dato de reemplazo no es válido."), false),
+  },
+  "Faltan datos del pase de lista.",
+);

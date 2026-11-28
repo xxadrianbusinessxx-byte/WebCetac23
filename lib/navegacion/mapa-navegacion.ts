@@ -130,7 +130,7 @@ const PERFIL_ALUMNO: Pestana = {
   id: "perfil",
   label: "Perfil",
   apartados: [
-    act("notificaciones", "Notificaciones", ["Comentarios", "Justificaciones", "Reportes"]),
+    act("notificaciones", "Notificaciones", ["Comentarios", "Justificaciones", "Reportes", "Faltas"]),
     act("informacion-personal", "Información personal"),
     act("seguimiento-semestral", "Seguimiento semestral"),
     // PROMPT X (2026-10-24): era «Estatus académico» y enseñaba el registro legacy.
@@ -376,7 +376,7 @@ const EXPEDIENTE: Pestana = {
     act("horario", "Horario"),
     act("seguimiento-semestral", "Seguimiento semestral"),
     act("seguimiento-medico", "Seguimiento médico"),
-    act("notificaciones", "Notificaciones", ["Comentarios", "Justificaciones", "Reportes"]),
+    act("notificaciones", "Notificaciones", ["Comentarios", "Justificaciones", "Reportes", "Faltas"]),
     // PROMPT AE (2026-11-27): la MISMA pieza que ve el alumno; aquí además se
     // regenera (`credencial.gestionar`), lo que revoca la anterior.
     act("credencial", "Credencial"),

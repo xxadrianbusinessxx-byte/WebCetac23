@@ -61,6 +61,12 @@ function Resumen({ resumen }: { resumen: ResumenAsistencia }) {
           {resumen.aviso}
         </p>
       )}
+      {resumen.diasConQr && resumen.diasConQr.length > 0 && (
+        <p className="mb-2 rounded-2xl border border-[var(--oc-alert)]/40 bg-[var(--oc-alert)]/15 px-3 py-2 text-[11px] font-bold text-[var(--oc-alert-text)]">
+          Estos días ya tienen asistencia capturada con QR desde la app: {resumen.diasConQr.join(", ")}. Al
+          confirmar se te preguntará si reemplazarla.
+        </p>
+      )}
       <p className="mb-1 text-[10px] font-semibold text-[var(--oc-muted)]">
         Fuente de la fila CLASES:{" "}
         {resumen.usaHorario ? "horario oficial de la materia" : "sin horario"}
@@ -393,6 +399,14 @@ export function AsistenciasPanel({
 
   async function onConfirmar() {
     if (!archivo || !seleccionCompleta || !materiaClave) return;
+    // PROMPT AE — días capturados con QR: se avisa y se pregunta antes de reemplazar.
+    const diasQr = preview?.diasConQr ?? [];
+    if (
+      diasQr.length > 0 &&
+      !window.confirm(`Estos días ya tienen asistencia capturada con QR: ${diasQr.join(", ")}.\n¿Reemplazarla con el Excel?`)
+    ) {
+      return;
+    }
     setConfirmando(true);
     setMensajeConfirmar(null);
     const formData = new FormData();
@@ -404,6 +418,7 @@ export function AsistenciasPanel({
       carrera,
       materiaClave,
       parcialId,
+      diasQr.length > 0,
     );
     setConfirmando(false);
     if (r.ok) {

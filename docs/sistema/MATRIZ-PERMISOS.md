@@ -208,7 +208,7 @@ Leyenda de celdas — **esta notación es normativa**, la matriz implementada se
 ## 5. Inventario completo
 
 <!-- INVENTARIO:INICIO -->
-Generado por `npm run gen:matriz` — **no editar a mano**. 234 Server Actions.
+Generado por `npm run gen:matriz` — **no editar a mano**. 236 Server Actions.
 
 ### `actividades.ts`
 
@@ -542,6 +542,13 @@ Generado por `npm run gen:matriz` — **no editar a mano**. 234 Server Actions.
 |---|---|---|
 | `actionObtenerNoticiasInicio` | **SIN SESION** | `portada.ver` |
 | `actionPublicarNoticiaInicio` | exigir: noticia.publicar | `noticia.publicar` |
+
+### `pase-lista.ts`
+
+| Action | Guardia hoy | Capacidad |
+|---|---|---|
+| `actionPaqueteDelDia` | exigir: asistencia.pase_qr | `asistencia.pase_qr` |
+| `actionSubirPaseLista` | exigir: asistencia.pase_qr | `asistencia.pase_qr` |
 
 ### `portada.ts`
 
