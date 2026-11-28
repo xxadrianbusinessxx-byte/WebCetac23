@@ -6,7 +6,7 @@ histórico —`contexto.feliz.md`, y todo `docs/historial/`— **no describe el 
 Regla de mantenimiento: **este archivo se actualiza en el mismo cambio que lo vuelve
 falso.** Si crece más de ~150 líneas, lo que sobra es historial y va a `docs/historial/`.
 
-- **Última revisión:** 2026-10-25 (roster de tutores y Notificaciones de Administración)
+- **Última revisión:** 2026-11-27 (PROMPT AE)
 
 ---
 
@@ -16,13 +16,13 @@ Portal escolar del CETAC 23, en **`/perfil`** (`/oceano` redirige ahí desde el 
 **alumno**, **profesor** (`maestro`), **directivo**, **tutor**, **técnico**, **administración escolar**
 (la única que acepta constancias) y **servicio escolar** (2026-11-16: captura asistencia en materias SIN profesor).
 Next.js 16.2.6 · React 19.2.4 · Supabase (PostgREST + Storage) · Cloudinary · SheetJS.
+**`/pase-lista`**: pase de lista con QR (PROMPT AE).
 
 La raíz `/` es una **portada pública** (no consulta la sesión) y administrable: carrusel, el video de cada carrera
 (enlace de YouTube o TikTok, `portada_carreras`) con su texto, y contactos; en «Configuración → Video e imágenes»
 (SQL pendiente: `sql-portada-carreras`).
 
-**No hay REST API propia.** No existe `app/api/`. Todo el transporte navegador→servidor
-son Server Actions. Detalle completo en `docs/sistema/FLUJO-TECNICO.md`.
+**No hay REST API propia.** No existe `app/api/`. Todo el transporte navegador→servidor son Server Actions. Detalle completo en `docs/sistema/FLUJO-TECNICO.md`.
 
 ## 2. La raíz del sistema
 
@@ -126,7 +126,7 @@ scripts/  vivos · _peligrosos/ (no ejecutar) · _archivo/ (no re-ejecutar)
 docs/     normativo/ (obliga) · sistema/ (el presente) · historial/ (el pasado)
 ```
 
-Red de pruebas: **69 suites** y un workflow de CI que las corre junto a tipos, lint,
+Red de pruebas: **73 suites** y un workflow de CI que las corre junto a tipos, lint,
 permisos y build (`.github/workflows/verificacion.yml` es la lista viva).
 
 **Dos de ellas no prueban un módulo: `test-orden` (el repo) y `test-gen-contexto` (el índice y el generador).** `scripts/test-orden.mjs` es la

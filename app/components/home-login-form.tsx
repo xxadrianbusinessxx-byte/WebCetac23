@@ -34,11 +34,13 @@ function Campo({ label, variant }: { label: string; variant: "identificador" | "
 
 const initialState: LoginFormState = {};
 
-export function HomeLoginForm() {
+/** `volver`: PROMPT AE — la app de pase de lista vuelve a sí misma tras entrar. */
+export function HomeLoginForm({ volver }: { volver?: string } = {}) {
   const [state, formAction, pending] = useActionState(loginWithNombreCompleto, initialState);
 
   return (
     <form className="flex flex-col gap-5" action={formAction} noValidate>
+      {volver ? <input type="hidden" name="volver" value={volver} /> : null}
       <Campo label="Nombre completo" variant="identificador" />
       <Campo label="Clave" variant="clave" />
 

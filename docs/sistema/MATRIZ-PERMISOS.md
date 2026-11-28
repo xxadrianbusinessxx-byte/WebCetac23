@@ -208,7 +208,7 @@ Leyenda de celdas — **esta notación es normativa**, la matriz implementada se
 ## 5. Inventario completo
 
 <!-- INVENTARIO:INICIO -->
-Generado por `npm run gen:matriz` — **no editar a mano**. 222 Server Actions.
+Generado por `npm run gen:matriz` — **no editar a mano**. 236 Server Actions.
 
 ### `actividades.ts`
 
@@ -366,6 +366,14 @@ Generado por `npm run gen:matriz` — **no editar a mano**. 222 Server Actions.
 | `actionPrevisualizarRepararTablaLegacy` | exigir: ciclo.reparar_tabla_legacy | `ciclo.reparar_tabla_legacy` |
 | `actionRepararTablaLegacy` | exigir: ciclo.reparar_tabla_legacy | `ciclo.reparar_tabla_legacy` |
 
+### `credenciales.ts`
+
+| Action | Guardia hoy | Capacidad |
+|---|---|---|
+| `actionCredencialAlumno` | exigir: credencial.ver_propia | `credencial.ver_propia` |
+| `actionCredencialAlumnoGestion` | exigir: credencial.gestionar | `credencial.gestionar` |
+| `actionRegenerarCredencial` | exigir: credencial.gestionar | `credencial.gestionar` |
+
 ### `documentos.ts`
 
 | Action | Guardia hoy | Capacidad |
@@ -432,6 +440,14 @@ Generado por `npm run gen:matriz` — **no editar a mano**. 222 Server Actions.
 | `actionSetActivoEvaluacion` | exigir: evaluacion.editar | `evaluacion.editar` |
 | `actionDiagnosticoEliminarCiclo` | exigir: ciclo.eliminar | `ciclo.eliminar` |
 | `actionEliminarCiclo` | exigir: ciclo.eliminar | `ciclo.eliminar` |
+
+### `fuera-de-escuela.ts`
+
+| Action | Guardia hoy | Capacidad |
+|---|---|---|
+| `actionEstadoFueraDeEscuela` | exigir: alumno.ver_perfil | `alumno.ver_perfil` |
+| `actionMarcarFueraDeEscuela` | exigir: alumno.marcar_fuera_escuela | `alumno.marcar_fuera_escuela` |
+| `actionQuitarFueraDeEscuela` | exigir: alumno.quitar_fuera_escuela | `alumno.quitar_fuera_escuela` |
 
 ### `home.ts`
 
@@ -509,12 +525,30 @@ Generado por `npm run gen:matriz` — **no editar a mano**. 222 Server Actions.
 | `actionHiloInterno` | exigir: mensaje_interno.usar | `mensaje_interno.usar` |
 | `actionEnviarMensajeInterno` | exigir: mensaje_interno.usar | `mensaje_interno.usar` |
 
+### `mis-materias.ts`
+
+| Action | Guardia hoy | Capacidad |
+|---|---|---|
+| `actionListarMisMaterias` | exigir: materia.tomar_propia | `materia.tomar_propia` |
+| `actionTomarMateria` | exigir: materia.tomar_propia | `materia.tomar_propia` |
+| `actionSoltarMateria` | exigir: materia.tomar_propia | `materia.tomar_propia` |
+| `actionSolicitarCambioMateria` | exigir: materia.tomar_propia | `materia.tomar_propia` |
+| `actionListarSolicitudesAsignacion` | exigir: asignacion.ver | `asignacion.ver` |
+| `actionCerrarSolicitudAsignacion` | exigir: asignacion.editar | `asignacion.editar` |
+
 ### `noticias.ts`
 
 | Action | Guardia hoy | Capacidad |
 |---|---|---|
 | `actionObtenerNoticiasInicio` | **SIN SESION** | `portada.ver` |
 | `actionPublicarNoticiaInicio` | exigir: noticia.publicar | `noticia.publicar` |
+
+### `pase-lista.ts`
+
+| Action | Guardia hoy | Capacidad |
+|---|---|---|
+| `actionPaqueteDelDia` | exigir: asistencia.pase_qr | `asistencia.pase_qr` |
+| `actionSubirPaseLista` | exigir: asistencia.pase_qr | `asistencia.pase_qr` |
 
 ### `portada.ts`
 

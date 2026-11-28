@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { validarAccesoPortal } from "@/lib/auth/portal-login";
+import { puede } from "@/lib/auth/permisos";
 import { limpiarPortalSessionCookie, setPortalSessionCookie } from "@/lib/auth/session";
 import type { PortalRole } from "@/lib/auth/types";
 import { createClient } from "@/lib/supabase/server";
@@ -50,7 +51,7 @@ export async function loginWithNombreCompleto(
   // mensaje y el recorte de `identificador` son los mismos de antes.
   const entrada = leerFormData(esquemaLogin, formData);
   if (!entrada.ok) return { error: entrada.error };
-  const { identificador, clave } = entrada.datos;
+  const { identificador, clave, volver } = entrada.datos;
 
   const supabase = await createClient();
   const user = await validarAccesoPortal(supabase, identificador, clave);
@@ -66,7 +67,11 @@ export async function loginWithNombreCompleto(
     profesorId: user.profesorId,
     debeCambiarCredenciales: user.debeCambiarCredenciales,
   });
-  redirect(destinationForRole(user.rol));
+  // PROMPT AE — la app instalable de pase de lista pide volver a sí misma. Es
+  // una lista blanca de UN destino y solo para quien puede usarla: nunca un
+  // redirect abierto a lo que mande el formulario.
+  const aLaApp = volver === "/pase-lista" && puede(user.rol, "asistencia.pase_qr");
+  redirect(aLaApp ? "/pase-lista" : destinationForRole(user.rol));
 }
 
 /**

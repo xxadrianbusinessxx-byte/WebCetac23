@@ -233,6 +233,7 @@ export async function actionConfirmarAsistencias(
   carrera: string,
   materiaClave: string,
   evaluacionId?: string | null,
+  reemplazarQr?: boolean,
 ): Promise<
   | { ok: true; resumen: ResumenAsistencia }
   | { ok: false; error: string }
@@ -267,6 +268,7 @@ export async function actionConfirmarAsistencias(
     profesorClave: sesion.matricula,
     profesorId: sesion.profesorId,
     profesorNombre: sesion.nombre || sesion.matricula,
+    reemplazarQr: reemplazarQr === true,
   });
 
   if (!resultado.ok) return resultado;

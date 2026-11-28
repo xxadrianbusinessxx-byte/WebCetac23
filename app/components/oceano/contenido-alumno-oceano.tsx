@@ -23,6 +23,7 @@ import type { VistaCalificacionesAlumno } from "@/app/actions/calificaciones-nor
 import { actionGuardarCamposPersonales } from "@/app/actions/etiquetas-dinamicas";
 import { MensajesTutorPanel } from "@/app/components/mensajes-tutor-panel";
 import { NumeroControlAlumno } from "./numero-control-alumno";
+import { FueraDeEscuelaAlumno } from "./fuera-de-escuela-alumno";
 import { ComentarioPersonalAlumno } from "./comentario-personal-alumno";
 import { HistorialSeguimientoMedico } from "./historial-seguimiento-medico";
 import { AsistenciaTabularAlumno } from "./asistencia-tabular-alumno";
@@ -40,6 +41,7 @@ import type { VistaRegistroAlumno } from "@/lib/escolar/alumno/registro-alumno";
 import { DocumentosPanel } from "@/app/components/documentos-panel";
 import { ActividadesPanel } from "@/app/components/actividades-panel";
 import { BoletaAlumnoPanel } from "@/app/components/boleta-vista";
+import { CredencialQrPanel } from "@/app/components/credencial-qr-panel";
 import { SesionesProgramadasPanel } from "@/app/components/sesiones-programadas-panel";
 import { SolicitudesConstanciaPanel } from "@/app/components/solicitudes-constancia-panel";
 import type { MateriaConNombreVisible } from "@/lib/escolar/materia/nombres-visibles";
@@ -450,6 +452,12 @@ export function ContenidoAlumnoOceano({
     return <BoletaAlumnoPanel key={curp} curp={curp} />;
   }
 
+  // PROMPT AE (2026-11-27) — la credencial con QR. `key` por CURP por la misma
+  // razón que la boleta: al cambiar de hijo no se queda la del anterior.
+  if (pieza === "perfil-credencial") {
+    return <CredencialQrPanel key={curp} curp={curp} />;
+  }
+
   if (pieza === "materias-calificacion") {
     // Mientras carga se dice que carga: «no hay materias» sería falso.
     if (listaCargada === null) {
@@ -584,6 +592,9 @@ export function ContenidoAlumnoOceano({
   if (pieza === "perfil-informacion-personal") {
     return (
       <div className="flex flex-col gap-4">
+        {/* PROMPT AE — la marca «fuera de escuela»: se dibuja solo si está
+            marcado o si quien mira puede marcar (lo dice el servidor). */}
+        <FueraDeEscuelaAlumno key={`fe-${curp}`} curp={curp} />
         {/* Fase 3.1 — foto e identidad del propio alumno (CLAVE y CURP). Son
             lecturas de lo que la action ya devolvía a /perfil. */}
         <Tira>

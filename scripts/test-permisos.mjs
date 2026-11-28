@@ -345,6 +345,28 @@ ok(
 );
 
 
+seccion("Pase de lista con QR (2026-11-27, PROMPT AE)");
+const mismos = (cap, roles) => {
+  const r = rolesDe(cap).slice().sort().join(",");
+  return r === roles.slice().sort().join(",");
+};
+ok(mismos("asistencia.pase_qr", ["maestro"]), "la app de pase de lista es SOLO del maestro");
+ok(!puede("servicio_escolar", "asistencia.pase_qr"), "servicio_escolar sube por Excel, no con la app");
+ok(!puede("directivo", "asistencia.pase_qr"), "el directivo sube por Excel, no con la app");
+ok(mismos("materia.tomar_propia", ["maestro"]), "tomar o soltar materia propia: solo el maestro");
+ok(puede("tecnico", "asignacion.editar") && !puede("maestro", "asignacion.editar"), "quitarle la materia a otro sigue siendo del técnico");
+ok(
+  mismos("alumno.marcar_fuera_escuela", ["maestro", "administracion", "directivo"]),
+  "marcar fuera de escuela: maestro, administración y directivo",
+);
+ok(
+  mismos("alumno.quitar_fuera_escuela", ["administracion", "directivo"]),
+  "levantar la marca: solo administración y directivo",
+);
+ok(mismos("credencial.ver_propia", ["alumno", "tutor"]), "ver la credencial propia: alumno y tutor");
+ok(mismos("credencial.gestionar", ["administracion", "tecnico"]), "regenerar credencial: administración y técnico");
+
+
 
 console.log(`\nResultado: ${pasos} pasadas, ${fallos} fallidas`);
 if (fallos > 0) process.exit(1);

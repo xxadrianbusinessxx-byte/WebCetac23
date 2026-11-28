@@ -38,6 +38,7 @@ const HUECOS: Readonly<Record<string, PiezaAdministracion>> = {
   "expediente/seguimiento-semestral": alumno("perfil-seguimiento-semestral"),
   "expediente/seguimiento-medico": alumno("perfil-seguimiento-medico"),
   "expediente/notificaciones": alumno("perfil-notificaciones"),
+  "expediente/credencial": alumno("perfil-credencial"),
 
   "tutores/tutores": { tipo: "tutores" },
   // 2026-10-25 — el aviso de roster incompleto. No es del alumno elegido: es

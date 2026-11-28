@@ -28,7 +28,56 @@
 
 import type { Gravedad } from "../escolar/administracion/flujos-puro.ts";
 
-export type FuenteNotificacion = "comentario" | "justificacion" | "reporte";
+export type FuenteNotificacion = "comentario" | "justificacion" | "reporte" | "asistencia";
+
+/**
+ * PROMPT AE (decisión 13, 2026-11-27) — una falta registrada (Excel o QR) que
+ * todavía se puede justificar. Aparece apenas se sube: se calcula al leer.
+ */
+export type FaltaNotificacion = {
+  fecha: string;
+  materia: string;
+  asistidas: number;
+  clases: number;
+  /** Último día para justificarla (fin de su parcial), o null si no hay límite. */
+  fechaLimite: string | null;
+};
+
+/** Lo mínimo que hace falta de un día del calendario de asistencia. */
+export type DiaFaltaEntrada = {
+  fecha: string;
+  materias: readonly {
+    tipo: string;
+    nombre: string;
+    clases: number;
+    asistidas: number | null;
+    clasesJustificadas: number;
+  }[];
+};
+
+/**
+ * Las faltas que piden aviso: cada materia del día con menos asistidas que
+ * clases, que una justificación aprobada no cubre del todo, y cuyo plazo
+ * (`limiteDe`) no ha vencido. Una falta sin límite conocido también entra.
+ */
+export function faltasParaNotificar(
+  dias: readonly DiaFaltaEntrada[],
+  limiteDe: (fecha: string) => string | null,
+  hoy: string,
+): FaltaNotificacion[] {
+  const salida: FaltaNotificacion[] = [];
+  for (const d of dias) {
+    const limite = limiteDe(d.fecha);
+    if (limite && hoy > limite) continue;
+    for (const m of d.materias) {
+      if (m.tipo !== "materia" || m.asistidas === null || m.clases <= 0) continue;
+      const faltante = m.clases - m.asistidas;
+      if (faltante <= 0 || m.clasesJustificadas >= faltante) continue;
+      salida.push({ fecha: d.fecha, materia: m.nombre, asistidas: m.asistidas, clases: m.clases, fechaLimite: limite });
+    }
+  }
+  return salida;
+}
 
 export type EstadoJustificacionNotificacion = "pendiente" | "aprobada" | "rechazada";
 
@@ -73,18 +122,21 @@ export const ETIQUETA_FUENTE: Readonly<Record<FuenteNotificacion, string>> = {
   comentario: "Comentario",
   justificacion: "Justificación",
   reporte: "Reporte",
+  asistencia: "Falta",
 };
 
 /** Los rótulos de la barra de modo los manda el mapa de navegación. */
 export const MODO_COMENTARIOS = "Comentarios";
 export const MODO_JUSTIFICACIONES = "Justificaciones";
 export const MODO_REPORTES = "Reportes";
+export const MODO_ASISTENCIA = "Faltas";
 
 /** Del rótulo del modo a la fuente. `null` = el modo no filtra (lista entera). */
 export function fuenteDelModo(modo: string | null): FuenteNotificacion | null {
   if (modo === MODO_COMENTARIOS) return "comentario";
   if (modo === MODO_JUSTIFICACIONES) return "justificacion";
   if (modo === MODO_REPORTES) return "reporte";
+  if (modo === MODO_ASISTENCIA) return "asistencia";
   return null;
 }
 
@@ -113,6 +165,8 @@ export function notificacionesDeAlumno(entrada: {
   justificaciones: readonly JustificacionNotificacion[];
   /** Opcional: quien no los pide recibe la lista de siempre. */
   reportes?: readonly ReporteNotificacion[];
+  /** PROMPT AE — opcional, como los reportes. */
+  faltas?: readonly FaltaNotificacion[];
   limite?: number;
 }): NotificacionAlumno[] {
   const deComentario: NotificacionAlumno[] = entrada.comentarios.map((c, i) => ({
@@ -147,7 +201,20 @@ export function notificacionesDeAlumno(entrada: {
     gravedad: r.gravedad,
   }));
 
-  const lista = [...deComentario, ...deJustificacion, ...deReporte].sort(comparar);
+  // Clave por fecha + materia: una falta es de un día y una materia.
+  const deFalta: NotificacionAlumno[] = (entrada.faltas ?? []).map((f) => ({
+    clave: `falta-${f.fecha}-${f.materia}`,
+    fuente: "asistencia",
+    fecha: f.fecha,
+    titulo: ETIQUETA_FUENTE.asistencia,
+    detalle: `Faltó a ${f.materia} (${f.asistidas} de ${f.clases} ${f.clases === 1 ? "clase" : "clases"}).${
+      f.fechaLimite ? ` Puede justificarse hasta el ${f.fechaLimite}.` : ""
+    }`,
+    estado: null,
+    gravedad: null,
+  }));
+
+  const lista = [...deComentario, ...deJustificacion, ...deReporte, ...deFalta].sort(comparar);
   return typeof entrada.limite === "number" ? lista.slice(0, entrada.limite) : lista;
 }
 

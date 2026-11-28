@@ -48,9 +48,13 @@ const MATRIZ_HOY: Record<PortalRole, ReadonlySet<Capacidad>> = {
     "buzon.enviar",
     // 2026-10-01: sus reportes disciplinarios llegan a Notificaciones.
     "reporte.ver_propios",
+    // 2026-11-27 (PROMPT AE): su credencial con QR, para descargarla e imprimirla.
+    "credencial.ver_propia",
   ]),
 
   tecnico: new Set<Capacidad>([
+    // 2026-11-27 (PROMPT AE): regenerar la credencial QR (revoca la anterior).
+    "credencial.gestionar",
     "alumno.borrar_roster", // PROMPT-4/T3
     "alumno.cargar_roster",
     // 2026-10-25: las dos de lectura que estrena Servicio Escolar. El técnico
@@ -143,6 +147,8 @@ const MATRIZ_HOY: Record<PortalRole, ReadonlySet<Capacidad>> = {
     "buzon.enviar",
     // 2026-10-01: los reportes de su hijo, en el mismo perfil que ve el alumno.
     "reporte.ver_propios",
+    // 2026-11-27 (PROMPT AE): la credencial con QR de su alumno vinculado.
+    "credencial.ver_propia",
   ]),
 
   maestro: new Set<Capacidad>([
@@ -180,6 +186,12 @@ const MATRIZ_HOY: Record<PortalRole, ReadonlySet<Capacidad>> = {
     "actividad.ver",
     "actividad.editar",
     "mensaje_interno.usar",
+    // 2026-11-27 (PROMPT AE): la app de pase de lista con QR es SOLO del
+    // profesor. Toma materias sin dueño o suelta las suyas (quitársela a otro
+    // es del técnico) y marca a un alumno como fuera de escuela al pasar lista.
+    "asistencia.pase_qr",
+    "materia.tomar_propia",
+    "alumno.marcar_fuera_escuela",
   ]),
 
   directivo: new Set<Capacidad>([
@@ -256,6 +268,9 @@ const MATRIZ_HOY: Record<PortalRole, ReadonlySet<Capacidad>> = {
     "constancia.emitir",
     "buzon.ver",
     "mensaje_interno.usar",
+    // 2026-11-27 (PROMPT AE): marca y levanta «fuera de escuela».
+    "alumno.marcar_fuera_escuela",
+    "alumno.quitar_fuera_escuela",
   ]),
 
   // 2026-09-24 — Administración escolar. Administra a las PERSONAS y sus
@@ -306,6 +321,11 @@ const MATRIZ_HOY: Record<PortalRole, ReadonlySet<Capacidad>> = {
     "portada.ver",
     // Es una fila de PROFESORES: cambia su clave como cualquier personal.
     "profesor.cambiar_clave_propia",
+    // 2026-11-27 (PROMPT AE): levanta «fuera de escuela» y regenera la
+    // credencial con QR del alumno (revoca la anterior).
+    "alumno.marcar_fuera_escuela",
+    "alumno.quitar_fuera_escuela",
+    "credencial.gestionar",
   ]),
 
   /**

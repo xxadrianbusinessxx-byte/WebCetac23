@@ -90,6 +90,8 @@ export type ContextoAsistencia = {
   /** FASE HORARIO — materia del horario oficial (clave normalizada) para
    *  derivar la fila CLASES contando sus bloques por día. */
   materiaClave?: string;
+  /** PROMPT AE — el profesor confirmó reemplazar los días capturados con QR. */
+  reemplazarQr?: boolean;
 };
 
 export type AlumnoPlantilla = {
@@ -135,6 +137,9 @@ export type ResumenAsistencia = {
   usaHorario: boolean;
   /** Aviso de la derivación (p. ej. sin asignación en el grupo). */
   aviso?: string | null;
+  /** PROMPT AE — días del archivo que ya tienen asistencia capturada con QR.
+   *  Confirmar exige `reemplazarQr` y borra su detalle por bloque. */
+  diasConQr?: string[];
 };
 
 
