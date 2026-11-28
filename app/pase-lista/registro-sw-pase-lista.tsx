@@ -9,9 +9,12 @@
  * Sirve para el día que una versión guardada en los celulares se porte mal.
  */
 import { useEffect } from "react";
+import { empezarAEscucharInstalacion } from "./instalacion-cliente";
 
 export function RegistroSwPaseLista() {
   useEffect(() => {
+    // El aviso «se puede instalar» llega una sola vez: se guarda para la guía.
+    empezarAEscucharInstalacion();
     if (!("serviceWorker" in navigator)) return;
     const apagar = new URLSearchParams(window.location.search).get("sw") === "off";
     if (apagar) {

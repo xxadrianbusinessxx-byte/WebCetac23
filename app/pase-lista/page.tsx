@@ -24,6 +24,9 @@ export default async function PaseListaPage() {
           <div className="mt-8">
             <HomeLoginForm volver="/pase-lista" />
           </div>
+          <a href="/pase-lista/instalar" className="mt-6 block text-center text-xs font-bold text-[var(--oc-muted)] underline">
+            ¿Cómo instalarla en el teléfono?
+          </a>
         </div>
       </div>
     );

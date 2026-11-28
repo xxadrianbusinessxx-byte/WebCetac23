@@ -21,6 +21,7 @@
 import Image from "next/image";
 import { actionCerrarSesion } from "@/app/actions/login";
 import { LOGO_ESQUINAS_SRC } from "@/lib/decoraciones/config";
+import { puede } from "@/lib/auth/permisos";
 import type { PortalRole } from "@/lib/auth/types";
 import type { Pestana } from "@/lib/navegacion/mapa-navegacion";
 
@@ -108,6 +109,18 @@ export function NavSuperiorOceano({
             «Cerrar sesión». Sin `uppercase`: forzarlo hacía que el rol se viera
             idéntico al nombre cuando la sesión trae el nombre en mayúsculas. */}
         <div className="ml-auto flex items-center gap-3">
+          {/* 2026-11-28 — la puerta a la app de pase de lista (PROMPT AE). Solo
+              la ve quien puede pasar lista con QR. Es un <a> y no un Link: la
+              guía vive bajo otro manifest (scope `/pase-lista`) y una carga
+              completa deja al navegador ofrecer «Instalar app». */}
+          {rol && puede(rol, "asistencia.pase_qr") ? (
+            <a
+              href="/pase-lista/instalar"
+              className="rounded-full bg-[var(--oc-mint)] px-3.5 py-1.5 text-sm font-bold text-[var(--oc-mint-ink)] transition hover:opacity-90"
+            >
+              App de pase de lista
+            </a>
+          ) : null}
           <span className="flex min-w-0 flex-col items-end rounded-xl border border-[var(--oc-border)] bg-[var(--oc-input)] px-3.5 py-1.5">
             <span className="max-w-[16rem] truncate text-sm font-semibold text-[var(--oc-text)]">
               {nombreVisible}

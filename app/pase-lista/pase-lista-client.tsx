@@ -10,7 +10,9 @@
  * y luego se intenta subir; lo que no sube se reintenta al volver la conexión.
  * El `loteId` hace que reintentar no duplique nada en el servidor.
  */
-import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { correComoApp } from "./instalacion-cliente";
 import { actionPaqueteDelDia, actionSubirPaseLista } from "@/app/actions/pase-lista";
 import type { PaqueteDelDia } from "@/lib/escolar/asistencia/pase-lista";
 import {
@@ -26,6 +28,8 @@ import { MisMateriasApp } from "./mis-materias-app";
 import { JustificantesApp } from "./justificantes-app";
 
 type Pestana = "pasar" | "pendientes" | "justificantes" | "materias";
+
+const sinSuscripcion = () => () => {};
 
 /** Sube un lote. Devuelve el texto para el profesor y deja la cola al día. */
 async function intentarSubir(lote: LoteLocal): Promise<string> {
@@ -55,6 +59,8 @@ async function intentarSubir(lote: LoteLocal): Promise<string> {
 
 export function PaseListaClient({ nombre }: { nombre: string }) {
   const [pestana, setPestana] = useState<Pestana>("pasar");
+  // Instalada no necesita el enlace a la guía; en el servidor se asume que sí lo es.
+  const esApp = useSyncExternalStore(sinSuscripcion, correComoApp, () => true);
   const [paquete, setPaquete] = useState<PaqueteDelDia | null>(null);
   const [errorPaquete, setErrorPaquete] = useState<string | null>(null);
   const [enLinea, setEnLinea] = useState(true);
@@ -166,9 +172,16 @@ export function PaseListaClient({ nombre }: { nombre: string }) {
           <p className="text-[10px] font-extrabold uppercase tracking-wide text-[var(--oc-muted)]">CETAC 23 · Pase de lista</p>
           <p className="text-sm font-extrabold">{nombre}</p>
         </div>
+        <div className="flex items-center gap-2">
+        {!esApp && (
+          <Link href="/pase-lista/instalar" className="rounded-full border border-[var(--oc-border)] px-3 py-1 text-[10px] font-extrabold uppercase text-[var(--oc-muted)]">
+            Instalar
+          </Link>
+        )}
         <span className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase ${enLinea ? "bg-[var(--oc-mint)]/20 text-[var(--oc-mint)]" : "bg-[var(--oc-alert)]/20 text-[var(--oc-alert-text)]"}`}>
           {enLinea ? "En línea" : "Sin conexión"}
         </span>
+        </div>
       </header>
 
       <nav className="grid grid-cols-4 gap-1 rounded-2xl bg-[var(--oc-surface)] p-1">
