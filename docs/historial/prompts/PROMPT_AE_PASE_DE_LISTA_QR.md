@@ -424,3 +424,22 @@ CONTRATO (obligatorio):
 
 Única autorización destructiva de este prompt: borrar las filas de `asistencia_bloques` de los
 días que un Excel reemplaza (decisión 11).
+
+---
+
+## EJECUCIÓN Y RETROALIMENTACIÓN (2026-11-27)
+
+Lo ejecutó Claude completo (A → E2), una parte por commit, en `prompt-ae-pase-lista`. El
+informe está en `docs/historial/informes/INFORME-PROMPT-AE.md`. Correcciones al prompt que
+salieron al ejecutarlo:
+
+- **Decisión 6**: la solicitud al técnico va a `asignacion_solicitudes`, no a la mensajería
+  (apagada desde 2026-11-12).
+- **Decisión 15**: los justificantes de la app no se guardan en el teléfono, porque traen la
+  CURP y la decisión 10 prohíbe guardarla. Sin red solo se ve el aviso.
+- **E1**: el scope es `/pase-lista` sin barra final, para que `start_url` quede dentro del
+  scope. El login acepta `volver=/pase-lista`, con una lista blanca de un solo destino.
+- **Rutas reales**: `app/pase-lista/` (page, client y piezas de la ruta) y `public/pase-lista-app/`
+  (íconos y `zxing_reader.wasm`).
+- **Credencial**: son dos actions (familia y gestión), porque el inventario de permisos no admite
+  dos capacidades en una misma action.
