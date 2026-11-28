@@ -51,6 +51,15 @@ export const TABLA_BOLETAS_ACTIVACION = "boletas_activacion";
 export const TABLA_REGISTRO_PARCIALES = "registro_parciales";
 /** Una fila por hoja confirmada del registro: el recibo de la carga. */
 export const TABLA_REGISTRO_PARCIALES_CARGAS = "registro_parciales_cargas";
+/** Pase de lista con QR (PROMPT AE, 2026-11-27). Ver supabase/crear-pase-lista-qr.sql.
+ *  La clave opaca del QR de la credencial: una activa por CURP. */
+export const TABLA_ALUMNO_CREDENCIALES = "alumno_credenciales";
+/** Detalle por bloque del pase de lista; el resumen sigue en asistencia_alumnos. */
+export const TABLA_ASISTENCIA_BLOQUES = "asistencia_bloques";
+/** Alumno inscrito del que no se sabe si regresará: no se le escribe asistencia. */
+export const TABLA_ALUMNO_FUERA_DE_ESCUELA = "alumno_fuera_de_escuela";
+/** El profesor pide al técnico corregir el dueño de una materia. */
+export const TABLA_ASIGNACION_SOLICITUDES = "asignacion_solicitudes";
 export const TABLA_MATERIAS = "materias";
 export const TABLA_GRUPOS = "grupos";
 export const TABLA_GRUPO_MATERIAS = "grupo_materias";

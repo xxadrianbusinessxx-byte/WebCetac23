@@ -17,6 +17,39 @@
   ],
   "pendientes": [
     {
+      "id": "sql-pase-lista-qr",
+      "titulo": "Aplicar supabase/crear-pase-lista-qr.sql (PROMPT AE) — APLICADO 2026-11-27",
+      "detalle": "Cuatro tablas (alumno_credenciales, asistencia_bloques, alumno_fuera_de_escuela, asignacion_solicitudes), la columna `origen` en asistencia_alumnos y clases_impartidas y tres funciones (asegurar_credenciales_alumnos, regenerar_credencial_alumno, registrar_pase_lista). Aditivo e idempotente. Sin él, la credencial, el pase de lista y Mis materias responden «falta el esquema».",
+      "riesgo": "medio",
+      "quien": "Claude, con autorización del responsable (apply_migration, 2026-11-27); verificado: 4 tablas con RLS y 0 políticas, 3 funciones sin execute para anon",
+      "verificar": "node scripts/diag-pase-lista-qr.mjs",
+      "doc": "docs/historial/prompts/PROMPT_AE_PASE_DE_LISTA_QR.md",
+      "revisado": "2026-11-27",
+      "estado": "cerrado"
+    },
+    {
+      "id": "foto-credencial",
+      "titulo": "Foto del alumno en la credencial con QR",
+      "detalle": "Decisión del responsable (2026-11-27): la credencial sale sin foto por ahora. Con foto, el profesor vería la cara junto al nombre al escanear y se reduciría el préstamo de credenciales. Falta decidir de dónde sale la foto y quién la sube.",
+      "riesgo": "bajo",
+      "quien": "persona: decidir origen de las fotos",
+      "verificar": "",
+      "doc": "docs/historial/prompts/PROMPT_AE_PASE_DE_LISTA_QR.md",
+      "revisado": "2026-11-27",
+      "estado": "abierto"
+    },
+    {
+      "id": "probar-pase-lista-con-sesion",
+      "titulo": "Probar el pase de lista con QR en celulares reales",
+      "detalle": "Instalar /pase-lista en un Android y un iPhone, imprimir credenciales de un grupo, escanear 5 a la vez, subir sin red y con red, y comprobar el conflicto con un Excel del mismo día. La cámara no se puede probar en CI.",
+      "riesgo": "medio",
+      "quien": "persona con sesión de profesor",
+      "verificar": "node scripts/diag-pase-lista-qr.mjs",
+      "doc": "docs/historial/prompts/PROMPT_AE_PASE_DE_LISTA_QR.md",
+      "revisado": "2026-11-27",
+      "estado": "abierto"
+    },
+    {
       "id": "mensajeria-apagada",
       "titulo": "Mensajería apagada «por ahora»: decidir si vuelve y cuándo",
       "detalle": "2026-11-12, por decisión del responsable: TODA la mensajería del portal salió del mapa de navegación. El **Chat** de alumno y tutor (que ya se dibujaba apagado, sin backend) y los **Mensajes** del personal (bandeja interna de directivo, maestro, técnico y administración escolar), que SÍ operaban. Lo único que se tocó es `lib/navegacion/mapa-navegacion.ts`: las dos pestañas siguen definidas en `PESTANAS_APAGADAS`, y el panel, las Server Actions, `lib/escolar/mensajes-internos.ts`, la capacidad `mensaje_interno.usar` y las tablas con los mensajes ya escritos están intactos (R8). Ningún mensaje se borró. REACTIVAR = devolver el nombre de la pestaña a la fila del rol en `MAPA`; la suite comprueba hoy que ningún rol las ve. Lo que falta es una decisión de persona: si la mensajería vuelve (y para qué roles) o se retira de verdad, en cuyo caso habría que retirar también panel, actions, capacidad y tablas en su propio cambio. 2026-11-16: a esa lista se suman las dos pestañas de Servicio Escolar (Alumnos y Descargas), retiradas por el mismo mecanismo cuando el rol pasó a capturar asistencia.",

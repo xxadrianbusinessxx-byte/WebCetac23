@@ -49,6 +49,18 @@ export const CAPACIDADES = [
   "asistencia.anular",
   "asistencia.ver_grupo",
   "asistencia.ver_alumno",
+  // 2026-11-27 (PROMPT AE): pasar lista con la app instalable escaneando el QR
+  // de la credencial. Aparte de `asistencia.subir` A PROPÓSITO: Servicio Escolar
+  // y el directivo suben por Excel, pero la app es solo del profesor.
+  "asistencia.pase_qr",
+  // Alumno fuera de escuela: inscrito del que no se sabe si regresará. Lo marca
+  // quien pasa lista; levantar la marca es de Administración y del Directivo.
+  "alumno.marcar_fuera_escuela",
+  "alumno.quitar_fuera_escuela",
+  // Credencial con QR: verla y descargarla (alumno y tutor, la suya) y
+  // regenerarla, que revoca la anterior (Administración y Técnico).
+  "credencial.ver_propia",
+  "credencial.gestionar",
   // Calendario
   "calendario.ver",
   "calendario.editar",
@@ -108,6 +120,9 @@ export const CAPACIDADES = [
   "materia.activar_desactivar",
   "materia.mapear_columnas",
   "materia.descargar_plantilla",
+  // 2026-11-27 (PROMPT AE): el profesor toma una materia SIN dueño o suelta una
+  // suya. Quitarle la materia a otro sigue siendo `asignacion.editar` (técnico).
+  "materia.tomar_propia",
   // Noticias / portada
   // ── UIs pendientes (2026-09-17) ──────────────────────────────────────────
   // Capacidades de las pantallas que el diseño dibujaba y el sistema no
