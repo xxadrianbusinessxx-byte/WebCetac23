@@ -127,3 +127,8 @@ export const TABLA_ASISTENCIA_TRASPASOS_HISTORICO = "asistencia_traspasos_histor
 /** Quién editó el seguimiento médico del alumno y cuándo; solo se añade
  *  (supabase/crear-historial-seguimiento-medico.sql, 2026-10-01). */
 export const TABLA_SEGUIMIENTO_MEDICO_HISTORIAL = "seguimiento_medico_historial";
+/** Etiquetas del seguimiento médico que no son columna de ETIQUETAS PERSONALES:
+ *  las da de alta la subida por Excel (supabase/crear-seguimiento-medico-etiquetas.sql,
+ *  2026-11-30). Su valor por alumno vive en `seguimiento_medico_valores`. */
+export const TABLA_SEGUIMIENTO_MEDICO_ETIQUETAS = "seguimiento_medico_etiquetas";
+export const TABLA_SEGUIMIENTO_MEDICO_VALORES = "seguimiento_medico_valores";

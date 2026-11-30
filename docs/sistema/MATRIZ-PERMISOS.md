@@ -208,7 +208,7 @@ Leyenda de celdas — **esta notación es normativa**, la matriz implementada se
 ## 5. Inventario completo
 
 <!-- INVENTARIO:INICIO -->
-Generado por `npm run gen:matriz` — **no editar a mano**. 236 Server Actions.
+Generado por `npm run gen:matriz` — **no editar a mano**. 241 Server Actions.
 
 ### `actividades.ts`
 
@@ -593,6 +593,11 @@ Generado por `npm run gen:matriz` — **no editar a mano**. 236 Server Actions.
 | Action | Guardia hoy | Capacidad |
 |---|---|---|
 | `actionListarHistorialSeguimientoMedico` | exigir: alumno.ver_perfil | `alumno.ver_perfil` |
+| `actionListarEtiquetasMedicasAlumno` | exigir: alumno.ver_perfil | `alumno.ver_perfil` |
+| `actionGuardarEtiquetasMedicasAlumno` | exigir: alumno.editar_datos_personales | `alumno.editar_datos_personales` |
+| `actionDescargarPlantillaSeguimientoMedico` | exigir: alumno.importar_seguimiento_medico | `alumno.importar_seguimiento_medico` |
+| `actionPrevisualizarSeguimientoMedico` | exigir: alumno.importar_seguimiento_medico | `alumno.importar_seguimiento_medico` |
+| `actionAplicarSeguimientoMedico` | exigir: alumno.importar_seguimiento_medico | `alumno.importar_seguimiento_medico` |
 
 ### `semestres.ts`
 

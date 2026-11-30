@@ -20,6 +20,7 @@ export type PiezaAdministracion =
   | { tipo: "alumno"; pieza: PiezaAlumno }
   | { tipo: "tutores" }
   | { tipo: "datos-incompletos" }
+  | { tipo: "seguimiento-medico-excel" }
   | { tipo: "constancias" }
   | { tipo: "reportes" }
   | { tipo: "documentos" }
@@ -40,6 +41,8 @@ const HUECOS: Readonly<Record<string, PiezaAdministracion>> = {
   "expediente/notificaciones": alumno("perfil-notificaciones"),
   "expediente/credencial": alumno("perfil-credencial"),
 
+  // 2026-11-30 — subida masiva por Excel: de toda la escuela, no del alumno elegido.
+  "carga-excel/seguimiento-medico": { tipo: "seguimiento-medico-excel" },
   "tutores/tutores": { tipo: "tutores" },
   // 2026-10-25 — el aviso de roster incompleto. No es del alumno elegido: es
   // de todo el ciclo, así que no pasa por el buscador.

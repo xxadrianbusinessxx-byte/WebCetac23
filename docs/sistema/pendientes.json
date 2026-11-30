@@ -171,6 +171,17 @@
       "estado": "abierto"
     },
     {
+      "id": "sql-seguimiento-medico-etiquetas",
+      "titulo": "Seguimiento médico por Excel: aplicar el SQL y probar una subida real con sesión de Administración",
+      "detalle": "2026-11-30: Administración escolar › Carga por Excel › Seguimiento médico (plantilla en tres formatos, subida con vista previa y alta de etiquetas nuevas). Falta aplicar supabase/crear-seguimiento-medico-etiquetas.sql (dos tablas con RLS sin políticas y dos funciones solo para service_role); hasta entonces la pantalla revisa el archivo pero no deja aplicarlo, y el apartado Seguimiento médico de cada alumno no enseña «Otras etiquetas». Después, con la cuenta de Administración (PROFESORES ID 22): bajar la plantilla en los tres formatos, subir una con un cambio, una CURP inválida, una repetida y una columna nueva, aplicar, y ver la etiqueta nueva y la entrada en «Historial de cambios» del alumno. El diag debe mostrar las dos funciones, la etiqueta, sus valores y 0 valores sin etiqueta.",
+      "riesgo": "medio",
+      "quien": "persona — aplicar el SQL en el SQL Editor y probar con sesión de Administración escolar",
+      "verificar": "node scripts/diag-seguimiento-medico.mjs",
+      "doc": "supabase/crear-seguimiento-medico-etiquetas.sql",
+      "revisado": "2026-11-30",
+      "estado": "abierto"
+    },
+    {
       "id": "sql-agenda-citas",
       "titulo": "Agenda de citas: el directivo no ha publicado ningún horario (SQL ya aplicado)",
       "detalle": "crear-agenda-citas.sql aplicado por persona el 2026-10-01; diag-agenda-citas confirma citas_franjas y citas_dias_bloqueados (0 filas) y 0 citas vivas que choquen. El índice ux_citas_hueco_vivo no lo ve PostgREST: se confirma en el SQL Editor con la consulta del final del .sql. Falta lo operativo: con 0 franjas nadie puede pedir cita (decisión), así que el directivo tiene que añadir al menos un horario en Administración escolar › Citas › Configurar citas.",

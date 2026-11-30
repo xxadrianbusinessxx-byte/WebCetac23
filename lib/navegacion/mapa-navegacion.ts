@@ -386,6 +386,18 @@ const EXPEDIENTE: Pestana = {
   ],
 };
 
+/**
+ * Carga por Excel (2026-11-30). Lo que se sube para MUCHOS alumnos a la vez.
+ * No va en «Alumnos»: aquella pestaña son las piezas del alumno elegido en el
+ * buscador, y aquí la CURP de cada fila dice de quién es. Por eso tampoco lleva
+ * buscador (`PESTANAS_CON_ALUMNO`).
+ */
+const CARGA_EXCEL_ADMINISTRACION: Pestana = {
+  id: "carga-excel",
+  label: "Carga por Excel",
+  apartados: [act("seguimiento-medico", "Seguimiento médico", ["Subir Excel", "Descargar plantilla"])],
+};
+
 const TUTORES_ADMINISTRACION: Pestana = {
   id: "tutores",
   label: "Tutores",
@@ -530,6 +542,8 @@ const MAPA: Record<PortalRole, Pestana[]> = {
     TRAMITES,
     NOTIFICACIONES_ADMINISTRACION,
     DOCUMENTOS,
+    // 2026-11-30 — al final: no altera el orden que pidió el responsable.
+    CARGA_EXCEL_ADMINISTRACION,
   ],
   // UNA pestaña (2026-11-16): el rol pasó de consultar el padrón a capturar
   // asistencia, y «solo asistencias» quiere decir solo eso. Nunca tuvo

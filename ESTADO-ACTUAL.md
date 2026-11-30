@@ -6,7 +6,7 @@ histórico —`contexto.feliz.md`, y todo `docs/historial/`— **no describe el 
 Regla de mantenimiento: **este archivo se actualiza en el mismo cambio que lo vuelve
 falso.** Si crece más de ~150 líneas, lo que sobra es historial y va a `docs/historial/`.
 
-- **Última revisión:** 2026-11-27 (PROMPT AE)
+- **Última revisión:** 2026-11-30
 
 ---
 
@@ -15,8 +15,7 @@ falso.** Si crece más de ~150 líneas, lo que sobra es historial y va a `docs/h
 Portal escolar del CETAC 23, en **`/perfil`** (`/oceano` redirige ahí desde el 2026-10-25). Roles:
 **alumno**, **profesor** (`maestro`), **directivo**, **tutor**, **técnico**, **administración escolar**
 (la única que acepta constancias) y **servicio escolar** (2026-11-16: captura asistencia en materias SIN profesor).
-Next.js 16.2.6 · React 19.2.4 · Supabase (PostgREST + Storage) · Cloudinary · SheetJS.
-**`/pase-lista`**: pase de lista con QR (PROMPT AE).
+Next.js 16.2.6 · React 19.2.4 · Supabase (PostgREST + Storage) · Cloudinary · SheetJS. **`/pase-lista`**: pase de lista con QR (PROMPT AE).
 
 La raíz `/` es una **portada pública** (no consulta la sesión) y administrable: carrusel, el video de cada carrera
 (enlace de YouTube o TikTok, `portada_carreras`) con su texto, y contactos; en «Configuración → Video e imágenes»
@@ -76,7 +75,7 @@ propia migración verificada (R8).
   intencionada: puede **solicitar y aprobar** la misma justificación.
 - **Propiedad de materias (2026-11-17)**: el dueño vive SOLO en `asignaciones_profesor` y lo asigna el técnico (un dueño activo por materia). Subir asistencia es **capturar**: no traspasa la materia; la fila guarda quién la capturó (`profesor_id` de sesión) contra la clave natural alumno + materia + día. El profesor **ve y anula** sus materias asignadas aunque las capture otro, más lo que él capturó (`alcance-profesor-puro.ts`, 2026-11-18).
 - **Justificantes (2026-10-01)**: envían padre y directivo; el profesor justifica solo materias **asignadas** a él o sin dueño (`justificar_clase`), el directivo el día completo; efecto derivado al leer (`justificacion-dias.ts`).
-- **Reportes, citas, historial médico (2026-10-01)**: reportes no anulados en Notificaciones (`reporte.ver_propios`); citas solo en la agenda del directivo (`agenda-citas-puro.ts`); el historial médico solo se añade. Dirección los consulta por alumno en Alumnos / Tutores (`alumno.ver_expediente`, PROMPT U).
+- **Reportes, citas, historial médico (2026-10-01)**: reportes no anulados en Notificaciones (`reporte.ver_propios`); citas solo en la agenda del directivo (`agenda-citas-puro.ts`); el historial médico solo se añade (también por Excel, 2026-11-30). Dirección: Alumnos / Tutores (PROMPT U).
 - **Comentario personal del alumno (2026-11-17)**: lo escriben directivo, administración y tutor VINCULADO, con capacidad propia (`alumno.editar_comentario_personal`) y regla de alcance en `comentario-personal-puro.ts`; el técnico queda fuera aunque tenga `editar_datos_personales`. El alumno solo LEE; el maestro usa el tablón firmado (`alumno.comentar`).
 - Todo `scripts/` corre con `service_role` y salta RLS. No hay entorno de staging.
 
@@ -126,7 +125,7 @@ scripts/  vivos · _peligrosos/ (no ejecutar) · _archivo/ (no re-ejecutar)
 docs/     normativo/ (obliga) · sistema/ (el presente) · historial/ (el pasado)
 ```
 
-Red de pruebas: **74 suites** y un workflow de CI que las corre junto a tipos, lint,
+Red de pruebas: **75 suites** y un workflow de CI que las corre junto a tipos, lint,
 permisos y build (`.github/workflows/verificacion.yml` es la lista viva).
 
 **Dos de ellas no prueban un módulo: `test-orden` (el repo) y `test-gen-contexto` (el índice y el generador).** `scripts/test-orden.mjs` es la

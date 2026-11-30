@@ -298,6 +298,9 @@ const MATRIZ_HOY: Record<PortalRole, ReadonlySet<Capacidad>> = {
     // El número de control es institucional: lo captura la escuela, no el tutor
     // (que sí edita datos personales). Por eso es una capacidad aparte.
     "alumno.editar_numero_control",
+    // 2026-11-30 — el seguimiento médico de muchos alumnos por Excel, con su
+    // plantilla. Firma la edición con su `PROFESORES.ID`, como al editar uno.
+    "alumno.importar_seguimiento_medico",
     // Tutores.
     "tutor.ver_lista",
     "tutor.crear",

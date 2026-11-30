@@ -16,6 +16,7 @@ import { DatosIncompletosPanel } from "@/app/components/datos-incompletos-panel"
 import { ConstanciaEstudiosVistaPrevia } from "@/app/components/constancia-estudios-vista-previa";
 import { DocumentosPanel } from "@/app/components/documentos-panel";
 import { MensajesInternosPanel } from "@/app/components/mensajes-internos-panel";
+import { SeguimientoMedicoExcelPanel } from "@/app/components/seguimiento-medico-excel-panel";
 import { TutoresPanel } from "@/app/components/tutores-panel";
 import { necesitaAlumno, type PiezaAdministracion } from "@/lib/navegacion/contenido-administracion";
 import { AvisoBuscarAlumno } from "./buscador-expediente-oceano";
@@ -102,6 +103,11 @@ export function ContenidoAdministracionOceano({
     // nombre completo o número de control. El modo filtra por dato.
     case "datos-incompletos":
       return <DatosIncompletosPanel modo={modo} />;
+
+    // 2026-11-30 — el seguimiento médico de muchos alumnos por Excel. No usa
+    // el alumno del buscador: la CURP de cada fila dice de quién es.
+    case "seguimiento-medico-excel":
+      return <SeguimientoMedicoExcelPanel modo={modo} />;
 
     case "documentos":
       return <DocumentosPanel />;

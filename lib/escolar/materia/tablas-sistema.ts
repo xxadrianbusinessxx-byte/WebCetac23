@@ -65,7 +65,9 @@ import {
   TABLA_PORTADA_MEDIOS,
   TABLA_PROFESORES,
   TABLA_REPORTES_ALUMNO,
+  TABLA_SEGUIMIENTO_MEDICO_ETIQUETAS,
   TABLA_SEGUIMIENTO_MEDICO_HISTORIAL,
+  TABLA_SEGUIMIENTO_MEDICO_VALORES,
   TABLA_SEMESTRES,
   TABLA_SOLICITUDES_CONSTANCIA,
   TABLA_TUTOR_ALUMNOS,
@@ -134,6 +136,9 @@ export const TABLAS_SISTEMA: readonly string[] = [
   TABLA_CALIFICACIONES,
   // Quién editó el seguimiento médico y cuándo (2026-10-01).
   TABLA_SEGUIMIENTO_MEDICO_HISTORIAL,
+  // Las etiquetas médicas que da de alta la subida por Excel, y sus valores (2026-11-30).
+  TABLA_SEGUIMIENTO_MEDICO_ETIQUETAS,
+  TABLA_SEGUIMIENTO_MEDICO_VALORES,
   // Qué parcial tiene la boleta activada y para quién (PROMPT X, 2026-10-24).
   TABLA_BOLETAS_ACTIVACION,
   // El registro por parcial que sube dirección y sus cargas (PROMPT AD, 2026-11-26).

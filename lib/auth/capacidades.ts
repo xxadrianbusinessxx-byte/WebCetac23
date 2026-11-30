@@ -41,6 +41,11 @@ export const CAPACIDADES = [
   // quien solo consulta no puede heredar la que sincroniza el padrón.
   "alumno.ver_roster", // listar el roster del ciclo por grado/grupo/carrera y descargarlo
   "alumno.descargar_etiquetas", // descargar etiquetas y situación médica (no editarlas)
+  // 2026-11-30 — subir por Excel el seguimiento médico de muchos alumnos a la
+  // vez y bajar su plantilla. Aparte de `alumno.editar_datos_personales` A
+  // PROPÓSITO: esa la tienen el tutor y el técnico para UN alumno; esta escribe
+  // sobre toda la escuela y da de alta etiquetas nuevas. Solo Administración.
+  "alumno.importar_seguimiento_medico",
   // Asignaciones profesor → materia
   "asignacion.ver",
   "asignacion.editar",

@@ -167,9 +167,11 @@ function cambiosDesdeJson(x: unknown): CambioMedico[] {
     const r = c as Record<string, unknown>;
     const campo = textoONull(r.campo);
     if (!campo) continue;
+    // 2026-11-30 — las etiquetas extra (`campo = 'extra:<clave>'`) traen su
+    // nombre tal como era al editar; las fijas lo toman de la lista amigable.
     out.push({
       campo,
-      etiqueta: etiquetaCampoPersonal(campo),
+      etiqueta: textoONull(r.etiqueta) ?? etiquetaCampoPersonal(campo),
       antes: textoONull(r.antes),
       despues: textoONull(r.despues),
     });

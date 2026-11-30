@@ -600,3 +600,57 @@ export const esquemaSubirPaseLista = v.object(
   },
   "Faltan datos del pase de lista.",
 );
+
+// 2026-11-30 — subida masiva del seguimiento médico (Administración escolar).
+// Como el registro por parcial, el navegador lee el libro con SheetJS y manda
+// solo la cuadrícula. Aquí, la forma y las cotas de cordura; qué es cada columna
+// y cada celda lo decide `seguimiento-medico-importar-puro.ts`. Las cotas dan
+// para toda la escuela en una hoja (~500 alumnos) o una hoja por grupo.
+const MSJ_LIBRO_MEDICO = "El archivo no tiene la forma de una hoja de seguimiento médico.";
+const celdaLibroMedico = v.union(
+  [
+    v.pipe(v.string(MSJ_LIBRO_MEDICO), v.maxLength(500, "Una celda del archivo trae demasiado texto.")),
+    v.number(MSJ_LIBRO_MEDICO),
+    v.boolean(MSJ_LIBRO_MEDICO),
+    v.null(),
+  ],
+  MSJ_LIBRO_MEDICO,
+);
+const hojaLibroMedico = v.object(
+  {
+    nombre: v.pipe(v.string(MSJ_LIBRO_MEDICO), v.maxLength(100, "El nombre de una hoja es demasiado largo.")),
+    celdas: v.pipe(
+      v.array(
+        v.pipe(v.array(celdaLibroMedico, MSJ_LIBRO_MEDICO), v.maxLength(80, "Una hoja trae más de 80 columnas.")),
+        MSJ_LIBRO_MEDICO,
+      ),
+      v.maxLength(1500, "Una hoja trae más de 1500 filas."),
+    ),
+  },
+  MSJ_LIBRO_MEDICO,
+);
+
+export const esquemaLibroSeguimientoMedico = v.object(
+  { hojas: v.pipe(v.array(hojaLibroMedico, MSJ_LIBRO_MEDICO), v.maxLength(80, "El archivo trae más de 80 hojas.")) },
+  MSJ_LIBRO_MEDICO,
+);
+
+export const esquemaPlantillaSeguimientoMedico = v.object(
+  { formato: v.picklist(["por-grupo", "escuela", "sin-dividir"], "Elige el formato de la plantilla.") },
+  "Elige el formato de la plantilla.",
+);
+
+export const esquemaEtiquetasMedicasAlumno = v.object(
+  {
+    curp: textoOpcional("La CURP no es válida.", 40),
+    valores: v.pipe(
+      v.record(
+        v.pipe(v.string(), v.maxLength(80, "Una etiqueta no es válida.")),
+        v.pipe(v.string("Un valor no es válido."), v.maxLength(200, "Un valor pasa de 200 caracteres.")),
+        "Los valores no son válidos.",
+      ),
+      v.check((r) => Object.keys(r).length <= 200, "Demasiadas etiquetas."),
+    ),
+  },
+  "Faltan datos del seguimiento médico.",
+);

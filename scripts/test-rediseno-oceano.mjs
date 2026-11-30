@@ -991,12 +991,14 @@ eq(
   // 2026-10-25: «notificaciones» entra entre Trámites y Documentos. NO es el
   // apartado «Notificaciones» del expediente (ese es del alumno elegido): esta
   // pestaña mira el roster entero y avisa de a quién le falta información.
-  ["expediente", "tutores", "tramites", "notificaciones", "documentos"],
+  // 2026-11-30: «carga-excel» al final (seguimiento médico de muchos alumnos por
+  // Excel). No cabe en «expediente»: aquella son piezas del alumno elegido.
+  ["expediente", "tutores", "tramites", "notificaciones", "documentos", "carga-excel"],
   "pestañas de Administración escolar",
 );
 eq(
   nav.pestanasDe("administracion").map((p) => p.label),
-  ["Alumnos", "Tutores", "Trámites escolares", "Notificaciones", "Documentos"],
+  ["Alumnos", "Tutores", "Trámites escolares", "Notificaciones", "Documentos", "Carga por Excel"],
   "con los rótulos pedidos: «Trámites escolares» arriba",
 );
 eq(

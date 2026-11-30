@@ -26,6 +26,7 @@ import { NumeroControlAlumno } from "./numero-control-alumno";
 import { FueraDeEscuelaAlumno } from "./fuera-de-escuela-alumno";
 import { ComentarioPersonalAlumno } from "./comentario-personal-alumno";
 import { HistorialSeguimientoMedico } from "./historial-seguimiento-medico";
+import { EtiquetasMedicasExtra } from "./etiquetas-medicas-extra";
 import { AsistenciaTabularAlumno } from "./asistencia-tabular-alumno";
 import { NotificacionesAlumno } from "./notificaciones-alumno";
 import { CalendarioAsistenciaAlumno } from "@/app/components/calendario-asistencia-alumno";
@@ -346,6 +347,8 @@ function SeguimientoMedico({
         puedeEditar={puedeEditar}
         onGuardado={() => setVersion((v) => v + 1)}
       />
+      {/* 2026-11-30 — las etiquetas que dio de alta la subida por Excel. */}
+      <EtiquetasMedicasExtra curp={curp} puedeEditar={puedeEditar} onGuardado={() => setVersion((v) => v + 1)} />
       <HistorialSeguimientoMedico curp={curp} version={version} />
     </div>
   );

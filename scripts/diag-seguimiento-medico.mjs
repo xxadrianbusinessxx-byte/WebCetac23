@@ -10,6 +10,10 @@
 //      `seguimiento_medico_historial` y la función, vistas por PostgREST).
 //   4. El historial: ediciones por rol, y las que rompen el contrato de
 //      identidad (deberían ser 0: el CHECK de la tabla lo impide).
+//   5. (2026-11-30) ¿Se ejecutó supabase/crear-seguimiento-medico-etiquetas.sql?
+//      Las etiquetas extra que dio de alta la subida por Excel, sus valores por
+//      alumno, los que apuntan a una etiqueta inexistente (deben ser 0) y las
+//      ediciones del historial que tocaron alguna extra.
 // QUÉ ESCRIBE: nada. Solo GET por PostgREST (incluida la especificación OpenAPI).
 // CÓMO SE EJECUTA: node scripts/diag-seguimiento-medico.mjs
 import fs from "node:fs";
@@ -113,4 +117,34 @@ if (historial.existe && !historial.error) {
 } else if (!hayFuncion) {
   console.log("\n  Falta ejecutar supabase/crear-historial-seguimiento-medico.sql en el SQL Editor.");
   console.log("  Hasta entonces, guardar datos personales devuelve un error explícito y no escribe nada.");
+}
+
+// ── 5. Etiquetas extra (subida por Excel, 2026-11-30) ─────────────────────
+const hayRpcAlumno = Boolean(spec?.paths?.["/rpc/guardar_seguimiento_medico_alumno"]);
+const hayRpcImportar = Boolean(spec?.paths?.["/rpc/importar_seguimiento_medico"]);
+const etiquetasExtra = await todas("seguimiento_medico_etiquetas", "id,clave,nombre,orden");
+const valoresExtra = await todas("seguimiento_medico_valores", "curp,etiqueta_id");
+const extrasOk = etiquetasExtra.existe && !etiquetasExtra.error && valoresExtra.existe && !valoresExtra.error;
+console.log("\n── crear-seguimiento-medico-etiquetas.sql ──");
+console.log(`  función guardar_seguimiento_medico_alumno : ${hayRpcAlumno ? "SÍ" : "NO"}`);
+console.log(`  función importar_seguimiento_medico       : ${hayRpcImportar ? "SÍ" : "NO"}`);
+console.log(`  tablas de etiquetas extra y valores       : ${extrasOk ? "SÍ" : "NO"}`);
+if (extrasOk) {
+  const ids = new Set(etiquetasExtra.filas.map((e) => e.id));
+  const huerfanos = valoresExtra.filas.filter((v) => !ids.has(v.etiqueta_id)).length;
+  const porEtiqueta = Object.fromEntries(
+    etiquetasExtra.filas.map((e) => [e.nombre, valoresExtra.filas.filter((v) => v.etiqueta_id === e.id).length]),
+  );
+  const conExtra = historial.existe && !historial.error
+    ? historial.filas.filter((h) => Array.isArray(h.campos) && h.campos.some((c) => String(c).startsWith("extra:"))).length
+    : 0;
+  console.log(`  etiquetas extra                          : ${etiquetasExtra.filas.length}`);
+  console.log(`  valores guardados                        : ${valoresExtra.filas.length}`);
+  console.log(`  alumnos con alguna etiqueta extra        : ${new Set(valoresExtra.filas.map((v) => v.curp)).size}`);
+  console.log(`  valores sin etiqueta (debe ser 0)        : ${huerfanos}`);
+  console.log(`  ediciones del historial con extras       : ${conExtra}`);
+  if (etiquetasExtra.filas.length > 0) console.log("  valores por etiqueta                     :", porEtiqueta);
+} else {
+  console.log("\n  Falta ejecutar supabase/crear-seguimiento-medico-etiquetas.sql en el SQL Editor.");
+  console.log("  Hasta entonces, la subida por Excel revisa el archivo pero no deja aplicarlo.");
 }
