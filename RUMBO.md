@@ -13,10 +13,11 @@
 
 <!-- GENERADO: no editar a mano, lo reescribe scripts/gen-rumbo.mjs -->
 Contexto, no alcance: nada de esto entra en tu tarea si el prompt no lo nombra.
-- **Rama y HEAD:** main · 5b6a323
+- **Rama y HEAD:** main · ad26a49
 
 ## Qué cerró (últimos 10 commits)
 
+- ad26a49 · Administración sube el seguimiento médico de muchos alumnos por Excel
 - 5b6a323 · Pase de lista: botón desde el portal y guía para instalar o usar en la w…
 - ba036b9 · Merge pull request #5 from xxadrianbusinessxx-byte/prompt-ae-pase-lista
 - e2c32c0 · Pase de lista con QR, Parte E2: escáner multi-QR, cola sin red, justific…
@@ -26,7 +27,6 @@ Contexto, no alcance: nada de esto entra en tu tarea si el prompt no lo nombra.
 - 1f89e69 · Pase de lista con QR, Parte B: credencial con QR del alumno
 - db2e572 · Pase de lista con QR, Parte A: esquema, capacidades y diagnóstico
 - 17b8b1e · Dirección sube el registro de calificaciones por parcial y el alumno lo…
-- 67501ee · El profesor ve la asistencia de su materia aunque la capture otro
 
 ## Lo que más pesa hoy
 

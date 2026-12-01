@@ -254,6 +254,9 @@ const ADMINISTRACION: Pestana = {
     // asistencias ni calificaciones. Qué pieza monta cada modo lo decide
     // `vistaAlumnosTutores` (contenido-directivo.ts); la suite compara los rótulos.
     act("alumnos-tutores", "Alumnos / Tutores", ["Información personal", "Seguimiento médico", "Reportes", "Citas"]),
+    // 2026-11-30 — la misma subida masiva que Administración escolar (Carga por
+    // Excel). Sin buscador: la CURP de cada fila dice de quién es.
+    act("seguimiento-medico-excel", "Seguimiento médico por Excel", ["Subir Excel", "Descargar plantilla"]),
     act("buzon", "Buzón", ["Buzón de quejas", "Buzón (comentarios)"]),
   ],
 };

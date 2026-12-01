@@ -418,7 +418,7 @@ const CHAT_APAGADO = nav.PESTANAS_APAGADAS.find((p) => p.id === "chat").apartado
 eq(CHAT_APAGADO.estado, "apagado", "Chat sigue siendo un apartado apagado");
 eq(nav.apartado("alumno", "chat", "chat"), null, "…y ningún rol llega a él");
 
-for (const id of ["citas", "reportes", "recursos-administrativos", "buzon", "alumnos-tutores"]) {
+for (const id of ["citas", "reportes", "recursos-administrativos", "buzon", "alumnos-tutores", "seguimiento-medico-excel"]) {
   eq(nav.apartado("directivo", "administracion", id).estado, "activo", `${id} ya opera`);
   ok(cDir.piezaDe("administracion", id) !== null, `${id} tiene pieza que lo pinta`);
   ok(nav.apartado("directivo", "administracion", id).modos.length > 0, `${id} conserva su barra de modo`);
@@ -847,6 +847,8 @@ ok(!modosAT.some((m) => /asistencia|calificaci|boleta|justificaci/i.test(m)), "n
 // El buscador de alumno: dónde se dibuja, por rol. Dibujarlo no da acceso; lo
 // que da acceso lo decide el servidor.
 ok(nav.llevaBuscadorAlumno("directivo", "administracion", "alumnos-tutores"), "directivo: el buscador sale en Alumnos / Tutores");
+ok(!nav.llevaBuscadorAlumno("directivo", "administracion", "seguimiento-medico-excel"), "directivo: la subida por Excel no lleva buscador");
+ok(!nav.llevaBuscadorAlumno("administracion", "carga-excel", "seguimiento-medico"), "administración: «Carga por Excel» no lleva buscador");
 for (const [p, a] of [["administracion", "citas"], ["administracion", "reportes"], ["materias", "recursos"], ["grupos-boleta", "boleta"]]) {
   ok(!nav.llevaBuscadorAlumno("directivo", p, a), `directivo: NO sale en ${p}/${a}`);
 }

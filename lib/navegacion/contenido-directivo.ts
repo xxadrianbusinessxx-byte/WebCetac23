@@ -29,6 +29,7 @@ export type PiezaDirectivo =
   | "boletas-directivo"
   | "grupo-visualizador"
   | "alumnos-tutores"
+  | "seguimiento-medico-excel"
   | "portada-medios";
 
 /** Clave = `idPestana/idApartado`, tal cual los devuelve el mapa. */
@@ -52,6 +53,9 @@ const HUECOS: Readonly<Record<string, PiezaDirectivo>> = {
   // PROMPT U (2026-10-01): el perfil de cualquier alumno, elegido en el buscador
   // del sidebar; qué monta cada modo lo decide `vistaAlumnosTutores`.
   "administracion/alumnos-tutores": "alumnos-tutores",
+  // 2026-11-30: el seguimiento médico de muchos alumnos por Excel; el MISMO
+  // panel que Administración escolar monta en «Carga por Excel».
+  "administracion/seguimiento-medico-excel": "seguimiento-medico-excel",
   // Configuración de la portada pública (PROMPT N): la misma pieza que el técnico.
   "configuracion/video-imagenes": "portada-medios",
 };

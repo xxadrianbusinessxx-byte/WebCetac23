@@ -44,7 +44,8 @@ export const CAPACIDADES = [
   // 2026-11-30 — subir por Excel el seguimiento médico de muchos alumnos a la
   // vez y bajar su plantilla. Aparte de `alumno.editar_datos_personales` A
   // PROPÓSITO: esa la tienen el tutor y el técnico para UN alumno; esta escribe
-  // sobre toda la escuela y da de alta etiquetas nuevas. Solo Administración.
+  // sobre toda la escuela y da de alta etiquetas nuevas. Administración escolar
+  // y Dirección (esta, por decisión del responsable el mismo 2026-11-30).
   "alumno.importar_seguimiento_medico",
   // Asignaciones profesor → materia
   "asignacion.ver",

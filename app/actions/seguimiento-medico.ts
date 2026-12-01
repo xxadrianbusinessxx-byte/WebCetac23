@@ -14,8 +14,8 @@
  * (`alumno.editar_datos_personales` + `puedeEditarDatosPersonales`). Quién firma
  * sale de la sesión, nunca del navegador.
  *
- * Subida masiva (2026-11-30): `alumno.importar_seguimiento_medico`, solo
- * Administración escolar. Previsualizar no escribe; aplicar vuelve a leer el
+ * Subida masiva (2026-11-30): `alumno.importar_seguimiento_medico`,
+ * Administración escolar y Dirección. Previsualizar no escribe; aplicar vuelve a leer el
  * libro en el servidor antes de escribir.
  */
 import { exigir } from "@/lib/auth/exigir";

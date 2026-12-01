@@ -203,6 +203,9 @@ const MATRIZ_HOY: Record<PortalRole, ReadonlySet<Capacidad>> = {
     "alumno.editar_datos_personales",
     "alumno.editar_etiquetas",
     "alumno.editar_estatus",
+    // 2026-11-30 — el seguimiento médico por Excel, como Administración escolar
+    // (decisión del responsable). Firma con su `PROFESORES.ID`.
+    "alumno.importar_seguimiento_medico",
     "alumno.ver_perfil",
     // PROMPT U (2026-10-01): buscar a cualquier alumno en Administración escolar ›
     // Alumnos / Tutores. SOBRE QUIÉN ya lo decidía `resolverAccesoAlumno` (a todos);

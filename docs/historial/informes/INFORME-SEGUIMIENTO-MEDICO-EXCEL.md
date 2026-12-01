@@ -23,7 +23,7 @@ Conclusión: **no existía** subida masiva del seguimiento médico.
 | Esquema (aditivo, SIN aplicar) | `supabase/crear-seguimiento-medico-etiquetas.sql`: `seguimiento_medico_etiquetas` (catálogo, `clave` única), `seguimiento_medico_valores` (PK curp + etiqueta), RLS sin políticas, `guardar_seguimiento_medico_alumno` y `importar_seguimiento_medico` (solo `service_role`) |
 | Decisión pura | `lib/escolar/alumno/seguimiento-medico-importar-puro.ts`: qué es cada columna y cada celda, CURP inválidas/repetidas, vista previa, lotes, plantilla en 3 formatos, nombres de hoja válidos |
 | I/O | `lib/escolar/alumno/seguimiento-medico-importar.ts` (plantilla, previsualizar, aplicar por lotes); `seguimiento-medico.ts` (+ leer y guardar las etiquetas extra de un alumno); `exportar-xlsx.ts` (+ `hojasAXlsxBase64`) |
-| Permisos | capacidad nueva `alumno.importar_seguimiento_medico`, **solo `administracion`** |
+| Permisos | capacidad nueva `alumno.importar_seguimiento_medico`, para `administracion` y `directivo` |
 | Actions | `app/actions/seguimiento-medico.ts`: plantilla, previsualizar, aplicar; listar y guardar etiquetas extra de un alumno |
 | Validación | `esquemas-puro.ts`: libro (≤ 80 hojas × 1500 filas × 80 columnas), formato, valores por alumno |
 | UI | apartado **Carga por Excel › Seguimiento médico** (modos «Subir Excel» / «Descargar plantilla»), `seguimiento-medico-excel-panel.tsx`; en el apartado «Seguimiento médico» de cada alumno, bloque «Otras etiquetas» (`etiquetas-medicas-extra.tsx`) |
@@ -101,7 +101,7 @@ Veredicto: **sí**, con la deuda de la sección 6.
 
 ## 6. Desviaciones y decisiones propias
 
-1. **Solo Administración** tiene la capacidad nueva. Dirección edita el seguimiento médico de uno en uno pero no la recibe: es una decisión del responsable si la quiere.
+1. **Administración escolar y Dirección** tienen la capacidad nueva. Primero se entregó solo a Administración; el mismo 2026-11-30 el responsable decidió dársela también a Dirección, que la ve en **Administración escolar › Seguimiento médico por Excel** (mismo panel, sin buscador de alumno). La función SQL ya aceptaba `directivo` como editor; el historial lo firma «Dirección» con su `PROFESORES.ID`.
 2. **La plantilla lleva las celdas médicas vacías**, no los valores actuales: con «vacía = no tocar», una plantilla vieja nunca pisa datos nuevos. Si se quieren ver los valores, la descarga «Situación médica» del técnico existe (no incluye las etiquetas extra).
 3. **«Toda la escuela» y «sin dividir» = alumnos inscritos en el ciclo operativo** (366), no las 482 filas de ALUMNOS (115 sin inscripción activa). La importación sí acepta cualquier CURP de ALUMNOS.
 4. Interpretación de los tres formatos: por grupo (una hoja por grado + grupo + carrera, porque «3RO A» existe en dos carreras), toda la escuela en una hoja con grado/grupo/carrera ordenada por grupo, y lista sin dividir (alfabética, sin columnas de grupo).
@@ -115,6 +115,7 @@ Veredicto: **sí**, con la deuda de la sección 6.
 | Qué | Quién | Cómo |
 |---|---|---|
 | Aplicar `supabase/crear-seguimiento-medico-etiquetas.sql` | persona | SQL Editor; luego `node scripts/diag-seguimiento-medico.mjs` debe decir SÍ a las dos funciones y a las tablas |
+| Abrir Administración escolar › Seguimiento médico por Excel con una cuenta de Dirección y subir un archivo: el historial debe decir «Dirección» | persona | sesión de directivo |
 | Bajar la plantilla en los 3 formatos con la cuenta de Administración (ID 22) | persona | abrir cada `.xlsx`: hojas por grupo, columnas, CURP y nombre llenos |
 | Subir un archivo real: un cambio, una CURP inválida, una repetida, una celda «Z+» en tipo de sangre, una columna nueva | persona | la vista previa debe listar cada cosa; aplicar; el diag debe contar la etiqueta y sus valores |
 | Ver «Otras etiquetas» y la entrada en «Historial de cambios» del alumno | persona | Alumnos › Seguimiento médico, con el alumno del archivo |

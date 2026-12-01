@@ -26,6 +26,7 @@ import {
 } from "@/app/components/administracion-panel";
 import { PortadaMediosPanel } from "@/app/components/portada-medios-panel";
 import { ConstanciaPorCurpPanel } from "@/app/components/constancia-por-curp-panel";
+import { SeguimientoMedicoExcelPanel } from "@/app/components/seguimiento-medico-excel-panel";
 import { BoletasActivacionPanel } from "@/app/components/boletas-activacion-panel";
 import { AvisoBuscarAlumno } from "./buscador-expediente-oceano";
 import { ContenidoAlumnoOceano, type DatosAlumnoOceano } from "./contenido-alumno-oceano";
@@ -157,6 +158,12 @@ export function ContenidoDirectivoOceano({
   // Recursos administrativos: la constancia de estudios, directa por CURP.
   if (pieza === "constancia-directa") {
     return <ConstanciaPorCurpPanel />;
+  }
+
+  // 2026-11-30 — el seguimiento médico por Excel: el mismo panel que
+  // Administración escolar. Cada action exige `alumno.importar_seguimiento_medico`.
+  if (pieza === "seguimiento-medico-excel") {
+    return <SeguimientoMedicoExcelPanel modo={modo} />;
   }
 
   // Configuración → Video e imágenes: la portada pública (PROMPT N), la misma

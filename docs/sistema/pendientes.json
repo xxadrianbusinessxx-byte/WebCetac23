@@ -173,9 +173,9 @@
     {
       "id": "sql-seguimiento-medico-etiquetas",
       "titulo": "Seguimiento médico por Excel: aplicar el SQL y probar una subida real con sesión de Administración",
-      "detalle": "2026-11-30: Administración escolar › Carga por Excel › Seguimiento médico (plantilla en tres formatos, subida con vista previa y alta de etiquetas nuevas). Falta aplicar supabase/crear-seguimiento-medico-etiquetas.sql (dos tablas con RLS sin políticas y dos funciones solo para service_role); hasta entonces la pantalla revisa el archivo pero no deja aplicarlo, y el apartado Seguimiento médico de cada alumno no enseña «Otras etiquetas». Después, con la cuenta de Administración (PROFESORES ID 22): bajar la plantilla en los tres formatos, subir una con un cambio, una CURP inválida, una repetida y una columna nueva, aplicar, y ver la etiqueta nueva y la entrada en «Historial de cambios» del alumno. El diag debe mostrar las dos funciones, la etiqueta, sus valores y 0 valores sin etiqueta.",
+      "detalle": "2026-11-30: Administración escolar › Carga por Excel › Seguimiento médico (plantilla en tres formatos, subida con vista previa y alta de etiquetas nuevas). Falta aplicar supabase/crear-seguimiento-medico-etiquetas.sql (dos tablas con RLS sin políticas y dos funciones solo para service_role); hasta entonces la pantalla revisa el archivo pero no deja aplicarlo, y el apartado Seguimiento médico de cada alumno no enseña «Otras etiquetas». Lo tienen Administración (pestaña Carga por Excel) y Dirección (Administración escolar › Seguimiento médico por Excel). Después, con la cuenta de Administración (PROFESORES ID 22) y una de Dirección: bajar la plantilla en los tres formatos, subir una con un cambio, una CURP inválida, una repetida y una columna nueva, aplicar, y ver la etiqueta nueva y la entrada en «Historial de cambios» del alumno. El diag debe mostrar las dos funciones, la etiqueta, sus valores y 0 valores sin etiqueta.",
       "riesgo": "medio",
-      "quien": "persona — aplicar el SQL en el SQL Editor y probar con sesión de Administración escolar",
+      "quien": "persona — aplicar el SQL en el SQL Editor y probar con sesión de Administración escolar y de Dirección",
       "verificar": "node scripts/diag-seguimiento-medico.mjs",
       "doc": "supabase/crear-seguimiento-medico-etiquetas.sql",
       "revisado": "2026-11-30",
