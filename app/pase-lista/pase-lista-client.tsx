@@ -3,7 +3,9 @@
 /**
  * pase-lista-client.tsx — la app instalable de pase de lista (PROMPT AE, Parte E2).
  *
- * Cuatro pestañas: Pasar lista · Pendientes · Justificantes · Mis materias.
+ * Pestañas: Pasar lista · Pendientes · Calificaciones · Justificantes · Mis materias.
+ * «Calificaciones» (2026-11-30) es la misma subida del portal; solo sale con
+ * `calificacion.subir` y, a diferencia del pase de lista, exige red.
  *
  * Sin red (decisión 10): al abrir se usa el paquete guardado en el teléfono y,
  * si hay red, se pide uno nuevo. Cada pase de lista entra PRIMERO a la cola local
@@ -26,8 +28,9 @@ import {
 import { PasarListaApp, type PedidoSubida } from "./pasar-lista-app";
 import { MisMateriasApp } from "./mis-materias-app";
 import { JustificantesApp } from "./justificantes-app";
+import { CalificacionesApp } from "./calificaciones-app";
 
-type Pestana = "pasar" | "pendientes" | "justificantes" | "materias";
+type Pestana = "pasar" | "pendientes" | "calificaciones" | "justificantes" | "materias";
 
 const sinSuscripcion = () => () => {};
 
@@ -57,7 +60,14 @@ async function intentarSubir(lote: LoteLocal): Promise<string> {
   }
 }
 
-export function PaseListaClient({ nombre }: { nombre: string }) {
+export function PaseListaClient({
+  nombre,
+  puedeSubirCalificaciones,
+}: {
+  nombre: string;
+  /** Lo resuelve el servidor con `puede()`; la app no pregunta por el rol. */
+  puedeSubirCalificaciones: boolean;
+}) {
   const [pestana, setPestana] = useState<Pestana>("pasar");
   // Instalada no necesita el enlace a la guía; en el servidor se asume que sí lo es.
   const esApp = useSyncExternalStore(sinSuscripcion, correComoApp, () => true);
@@ -161,6 +171,7 @@ export function PaseListaClient({ nombre }: { nombre: string }) {
   const pestanas: { id: Pestana; texto: string }[] = [
     { id: "pasar", texto: "Pasar lista" },
     { id: "pendientes", texto: pendientes ? `Pendientes (${pendientes})` : "Pendientes" },
+    ...(puedeSubirCalificaciones ? [{ id: "calificaciones" as const, texto: "Calificaciones" }] : []),
     { id: "justificantes", texto: "Justificantes" },
     { id: "materias", texto: "Mis materias" },
   ];
@@ -184,7 +195,8 @@ export function PaseListaClient({ nombre }: { nombre: string }) {
         </div>
       </header>
 
-      <nav className="grid grid-cols-4 gap-1 rounded-2xl bg-[var(--oc-surface)] p-1">
+      {/* Con cinco pestañas no caben en una fila de teléfono: dos filas (3 + 2). */}
+      <nav className={`grid gap-1 rounded-2xl bg-[var(--oc-surface)] p-1 ${pestanas.length > 4 ? "grid-cols-3" : "grid-cols-4"}`}>
         {pestanas.map((p) => (
           <button key={p.id} type="button" onClick={() => setPestana(p.id)}
             className={`rounded-xl px-1 py-2 text-[10px] font-extrabold uppercase tracking-wide ${pestana === p.id ? "bg-[var(--oc-mint)] text-[var(--oc-mint-ink)]" : "text-[var(--oc-muted)]"}`}>
@@ -229,6 +241,7 @@ export function PaseListaClient({ nombre }: { nombre: string }) {
         </div>
       )}
 
+      {pestana === "calificaciones" && puedeSubirCalificaciones && <CalificacionesApp enLinea={enLinea} />}
       {pestana === "justificantes" && <JustificantesApp enLinea={enLinea} />}
       {pestana === "materias" && <MisMateriasApp enLinea={enLinea} onCambio={() => setVersionPaquete((v) => v + 1)} />}
     </div>

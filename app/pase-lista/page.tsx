@@ -42,5 +42,11 @@ export default async function PaseListaPage() {
     );
   }
 
-  return <PaseListaClient nombre={sesion.nombre || sesion.matricula} />;
+  return (
+    <PaseListaClient
+      nombre={sesion.nombre || sesion.matricula}
+      // Misma capacidad que exige la subida de la web (`calificacion.subir`).
+      puedeSubirCalificaciones={puede(sesion.rol, "calificacion.subir")}
+    />
+  );
 }
