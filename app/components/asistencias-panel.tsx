@@ -127,7 +127,8 @@ function Resumen({ resumen }: { resumen: ResumenAsistencia }) {
 }
 
 
-const DIAS_SEMANA_CORTOS = ["lun", "mar", "mié", "jue", "vie"];
+// Claves de `horario_bloques.dia_semana`, las mismas que DIAS_CLASE_SEMANA (horario-semanal-puro.ts).
+const DIAS_CLAVE = ["lunes", "martes", "miercoles", "jueves", "viernes"];
 const DIAS_LARGO = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
 
 export function AsistenciasPanel({
@@ -496,7 +497,7 @@ export function AsistenciasPanel({
                 Clases por día (automático)
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
-                {DIAS_SEMANA_CORTOS.map((d, i) => (
+                {DIAS_CLAVE.map((d, i) => (
                   <span
                     key={d}
                     className="rounded-full border border-[var(--oc-border)] bg-[var(--oc-input)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[var(--oc-text)]"

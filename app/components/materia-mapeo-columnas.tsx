@@ -121,18 +121,19 @@ function GrupoCheckboxes({
                   onChange={() => onToggle(col)}
                 />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate">{col}</span>
+                  <span className="break-words">{col}</span>
                   {identificarColumnaCalificacion(col).etiqueta !== col && (
                     <span className="text-[9px] font-semibold normal-case tracking-normal text-[var(--oc-muted)]">
                       {identificarColumnaCalificacion(col).etiqueta}
                     </span>
                   )}
+                  {/* Debajo del nombre, no a su lado: en columnas angostas le quitaba el ancho. */}
+                  {deshabilitada && (
+                    <span className="text-[9px] font-semibold normal-case tracking-normal text-[var(--oc-muted)]">
+                      asignada a {usadaEn}
+                    </span>
+                  )}
                 </span>
-                {deshabilitada && (
-                  <span className="ml-auto text-[9px] font-semibold normal-case text-[var(--oc-muted)]">
-                    asignada a {usadaEn}
-                  </span>
-                )}
               </label>
             </li>
           );
