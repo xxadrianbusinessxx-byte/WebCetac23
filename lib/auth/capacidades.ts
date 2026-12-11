@@ -82,6 +82,17 @@ export const CAPACIDADES = [
   // una hoja por grupo. ACTIVARLO para la familia es `boleta.activar`, con
   // documento «registro_parciales»; VERLO, `calificacion.ver` con su alcance.
   "registro_parciales.cargar",
+  // 2026-12-11 (PROMPT AG): el DISEÑO de cuatro vistas —boleta, registro por
+  // parcial, calificaciones de una materia y calendario de asistencia—, no sus
+  // datos. Son dos porque el alcance cambia quién puede:
+  //   · `plantilla.editar`: la del plantel (toda la escuela) de las cuatro vistas
+  //     y la de CUALQUIER materia. Directivo y Administración escolar.
+  //   · `plantilla.editar_materia`: la puerta de las actions de alcance materia
+  //     (solo la vista de calificaciones). La tiene también el maestro, pero a él
+  //     se le exige además ser el dueño activo de esa materia, y eso no lo dice la
+  //     matriz: lo decide `autorizarEdicionPlantilla` (plantilla-vista-puro.ts).
+  "plantilla.editar",
+  "plantilla.editar_materia",
   // Carga académica
   "carga_academica.aplicar",
   // Ciclo

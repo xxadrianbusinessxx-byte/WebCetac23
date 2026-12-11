@@ -366,6 +366,25 @@ ok(
 ok(mismos("credencial.ver_propia", ["alumno", "tutor"]), "ver la credencial propia: alumno y tutor");
 ok(mismos("credencial.gestionar", ["administracion", "tecnico"]), "regenerar credencial: administración y técnico");
 
+seccion("Plantillas de vista (2026-12-11, PROMPT AG)");
+ok(
+  mismos("plantilla.editar", ["administracion", "directivo"]),
+  "la plantilla del plantel (y la de cualquier materia): solo directivo y administración",
+);
+ok(
+  mismos("plantilla.editar_materia", ["maestro", "administracion", "directivo"]),
+  "la puerta del alcance materia: maestro, administración y directivo",
+);
+ok(
+  puede("maestro", "plantilla.editar_materia") && !puede("maestro", "plantilla.editar"),
+  "el maestro diseña solo sus materias, nunca la plantilla de toda la escuela",
+);
+for (const rol of ["alumno", "tutor", "tecnico", "servicio_escolar"]) {
+  ok(
+    !puede(rol, "plantilla.editar") && !puede(rol, "plantilla.editar_materia"),
+    `${rol} no edita ninguna plantilla`,
+  );
+}
 
 
 console.log(`\nResultado: ${pasos} pasadas, ${fallos} fallidas`);

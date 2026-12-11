@@ -58,6 +58,10 @@ export const TABLA_ALUMNO_CREDENCIALES = "alumno_credenciales";
 export const TABLA_ASISTENCIA_BLOQUES = "asistencia_bloques";
 /** Alumno inscrito del que no se sabe si regresará: no se le escribe asistencia. */
 export const TABLA_ALUMNO_FUERA_DE_ESCUELA = "alumno_fuera_de_escuela";
+/** Plantillas de vista (PROMPT AG, 2026-12-11): el DISEÑO de boleta, registro,
+ *  calificaciones y asistencia, nunca sus datos. Como máximo un borrador y una
+ *  publicada por plantilla. Ver supabase/crear-plantillas-vista.sql. */
+export const TABLA_PLANTILLAS_VISTA = "plantillas_vista";
 /** El profesor pide al técnico corregir el dueño de una materia. */
 export const TABLA_ASIGNACION_SOLICITUDES = "asignacion_solicitudes";
 export const TABLA_MATERIAS = "materias";

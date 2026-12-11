@@ -192,6 +192,10 @@ const MATRIZ_HOY: Record<PortalRole, ReadonlySet<Capacidad>> = {
     "asistencia.pase_qr",
     "materia.tomar_propia",
     "alumno.marcar_fuera_escuela",
+    // 2026-12-11 (PROMPT AG): diseña cómo ve el alumno las calificaciones de SUS
+    // materias. Que sea el dueño activo lo comprueba `autorizarEdicionPlantilla`
+    // en cada action, no la matriz. No tiene `plantilla.editar` (la del plantel).
+    "plantilla.editar_materia",
   ]),
 
   directivo: new Set<Capacidad>([
@@ -227,6 +231,10 @@ const MATRIZ_HOY: Record<PortalRole, ReadonlySet<Capacidad>> = {
     "boleta.activar",
     // PROMPT AD (2026-11-26): el registro por parcial lo sube dirección. Solo él.
     "registro_parciales.cargar",
+    // PROMPT AG (2026-12-11): el diseño de las cuatro vistas, para toda la escuela
+    // o para cualquier materia. Lo mismo que Administración escolar.
+    "plantilla.editar",
+    "plantilla.editar_materia",
     // Fase 0 (Océano): lectura de ciclos. Sin ella
     // actionListarCiclosEscolares rechazaba al directivo.
     "ciclo.ver",
@@ -332,6 +340,11 @@ const MATRIZ_HOY: Record<PortalRole, ReadonlySet<Capacidad>> = {
     "alumno.marcar_fuera_escuela",
     "alumno.quitar_fuera_escuela",
     "credencial.gestionar",
+    // 2026-12-11 (PROMPT AG, decisión del responsable): edita el DISEÑO de la
+    // boleta, el registro, las calificaciones y la asistencia, como el directivo.
+    // No es contenido académico: la plantilla no toca una sola nota.
+    "plantilla.editar",
+    "plantilla.editar_materia",
   ]),
 
   /**

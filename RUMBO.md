@@ -13,10 +13,13 @@
 
 <!-- GENERADO: no editar a mano, lo reescribe scripts/gen-rumbo.mjs -->
 Contexto, no alcance: nada de esto entra en tu tarea si el prompt no lo nombra.
-- **Rama y HEAD:** main · ad26a49
+- **Rama y HEAD:** prompt-ag-plantillas-vista · 662216f
 
 ## Qué cerró (últimos 10 commits)
 
+- 662216f · fix(portal-profesor): días de asistencia por materia y aviso del asisten…
+- 26a5a7d · App de pase de lista: pestaña Calificaciones con la misma subida de la w…
+- 21c2744 · Dirección también sube el seguimiento médico por Excel
 - ad26a49 · Administración sube el seguimiento médico de muchos alumnos por Excel
 - 5b6a323 · Pase de lista: botón desde el portal y guía para instalar o usar en la w…
 - ba036b9 · Merge pull request #5 from xxadrianbusinessxx-byte/prompt-ae-pase-lista
@@ -24,9 +27,6 @@ Contexto, no alcance: nada de esto entra en tu tarea si el prompt no lo nombra.
 - 1a9a44b · Pase de lista con QR, Parte E1: app instalable acotada a /pase-lista
 - c4ce38f · Pase de lista con QR, Parte D: subida por bloque, conflicto con Excel y…
 - 5156065 · Pase de lista con QR, Parte C: mis materias, fuera de escuela y plazo pa…
-- 1f89e69 · Pase de lista con QR, Parte B: credencial con QR del alumno
-- db2e572 · Pase de lista con QR, Parte A: esquema, capacidades y diagnóstico
-- 17b8b1e · Dirección sube el registro de calificaciones por parcial y el alumno lo…
 
 ## Lo que más pesa hoy
 

@@ -548,6 +548,39 @@
       "doc": "docs/historial/informes/INFORME-SELECTOR-DE-ARCHIVO.md",
       "revisado": "2026-11-17",
       "estado": "abierto"
+    },
+    {
+      "id": "sql-plantillas-vista",
+      "titulo": "Plantillas de vista: aplicar crear-plantillas-vista.sql y verificarlo",
+      "detalle": "PROMPT AG, Parte A (2026-12-11): la tabla plantillas_vista (como máximo un borrador y una publicada por plantilla, con unique (clave, estado)) y las RPC guardar_borrador_plantilla y publicar_plantilla, solo para service_role. Sin aplicar, el código de las Partes B a D usa la plantilla predeterminada (tabla ausente, PGRST205) y nadie puede guardar. Al aplicarlo, verificar con select de solo lectura: la tabla con RLS y 0 políticas, los CHECK de vista, alcance, estado y coherencia, la columna generada clave, la UNIQUE y las dos funciones sin EXECUTE para anon ni authenticated. Después falta lo operativo con sesión: guardar, publicar, descartar y restablecer como directivo, y como profesor dueño de una materia.",
+      "riesgo": "medio",
+      "quien": "persona — aplicar en el SQL Editor (o Claude con apply_migration, si lo pide) y probar con sesión",
+      "verificar": "node scripts/diag-plantillas-vista.mjs (lo crea la Parte B; hasta entonces, select de solo lectura sobre information_schema y pg_proc)",
+      "doc": "supabase/crear-plantillas-vista.sql",
+      "revisado": "2026-12-11",
+      "estado": "abierto"
+    },
+    {
+      "id": "plantillas-nuevo-ciclo",
+      "titulo": "Plantillas por materia: no pasan solas al ciclo siguiente",
+      "detalle": "PROMPT AG, decisión 4: la plantilla de alcance materia cuelga de grupo_materia_id. Al abrir un ciclo nuevo, sus grupo_materias son otras y cada materia vuelve a verse con la plantilla del plantel. Falta decidir si el configurador del ciclo ofrece copiar las plantillas de las materias equivalentes del ciclo anterior (como borrador, para que el dueño las revise).",
+      "riesgo": "bajo",
+      "quien": "responsable decide; Claude diseña",
+      "verificar": "node scripts/diag-plantillas-vista.mjs",
+      "doc": "docs/historial/prompts/PROMPT_AG_PLANTILLAS_DE_VISTA.md",
+      "revisado": "2026-12-11",
+      "estado": "abierto"
+    },
+    {
+      "id": "plantilla-imagenes-propias",
+      "titulo": "Plantillas de vista: subir imágenes propias además de los logos de decoraciones",
+      "detalle": "PROMPT AG, decisión 13: el bloque imagen solo admite la lista cerrada IMAGENES_PLANTILLA (SEP, CETAC, SEMS, DGTAyCM, Gobierno de México). Subir imágenes propias pediría el flujo firmado de Cloudinary de la portada (prepararSubida → subida directa → registrarMedio que verifica y borra lo que no cumple), no una URL libre en el JSON.",
+      "riesgo": "bajo",
+      "quien": "responsable decide si hace falta",
+      "verificar": "node scripts/diag-plantillas-vista.mjs",
+      "doc": "docs/historial/prompts/PROMPT_AG_PLANTILLAS_DE_VISTA.md",
+      "revisado": "2026-12-11",
+      "estado": "abierto"
     }
   ]
 }

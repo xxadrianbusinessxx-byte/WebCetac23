@@ -33,6 +33,7 @@ import {
   TABLA_ALUMNO_CREDENCIALES,
   TABLA_ASISTENCIA_BLOQUES,
   TABLA_ALUMNO_FUERA_DE_ESCUELA,
+  TABLA_PLANTILLAS_VISTA,
   TABLA_ASIGNACION_SOLICITUDES,
   TABLA_BUZON_MENSAJES,
   TABLA_CALENDARIO_ESCOLAR,
@@ -149,6 +150,8 @@ export const TABLAS_SISTEMA: readonly string[] = [
   TABLA_ASISTENCIA_BLOQUES,
   TABLA_ALUMNO_FUERA_DE_ESCUELA,
   TABLA_ASIGNACION_SOLICITUDES,
+  // El diseño de boleta, registro, calificaciones y asistencia (PROMPT AG, 2026-12-11).
+  TABLA_PLANTILLAS_VISTA,
 ];
 
 /** Registros de calificaciones finales por grupo: tampoco son materias. */

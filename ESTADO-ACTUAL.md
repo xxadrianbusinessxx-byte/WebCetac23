@@ -6,7 +6,7 @@ histórico —`contexto.feliz.md`, y todo `docs/historial/`— **no describe el 
 Regla de mantenimiento: **este archivo se actualiza en el mismo cambio que lo vuelve
 falso.** Si crece más de ~150 líneas, lo que sobra es historial y va a `docs/historial/`.
 
-- **Última revisión:** 2026-11-30
+- **Última revisión:** 2026-12-11
 
 ---
 
@@ -64,8 +64,7 @@ propia migración verificada (R8).
 
 - Sesión: cookie httpOnly firmada con HMAC-SHA256, 7 días (`lib/auth/session.ts`).
 - Tutores: scrypt + `timingSafeEqual`. Contraseña inicial derivada del CURP del hijo.
-- **RLS no autoriza nada: solo cierra la puerta a `anon`.** El servidor usa `service_role` (`lib/supabase/server.ts`, C19); `supabase/crear-rls-cerrar-anon.sql` (**sin aplicar**, pendiente
-  `rls-tablas-publicas`) deja RLS sin políticas en todo `public`. La autorización real vive en TypeScript. Desde el PROMPT-2, la decisión «qué puede un rol» está
+- **RLS no autoriza nada: solo cierra la puerta a `anon`.** El servidor usa `service_role` (`lib/supabase/server.ts`, C19); `supabase/crear-rls-cerrar-anon.sql` (aplicado) deja RLS sin políticas en todo `public`. La autorización real vive en TypeScript. Desde el PROMPT-2, la decisión «qué puede un rol» está
   centralizada en `lib/auth/permisos.ts` (`exigir()` al inicio de cada Server Action);
   las decisiones de alcance «sobre quién» se conservan ortogonales
   (`resolverAccesoAlumno`, `nivelAccesoProfesor`). Es una decisión consciente, pero
@@ -92,8 +91,7 @@ propia migración verificada (R8).
 - **PROFESORES**: **24** cuentas (2026-11-12): 21 **técnico**, 22 **administración escolar**, 23 **servicio
   escolar**, 24 **DIRECTIVO** genérica (clave aleatoria). `ALUMNOS.es_prueba`: la lee SOLO `alumnos-prueba.ts`; 0 marcados.
 
-Lo que de aquí es un **pendiente** —68 filas sin `periodo_id`, claves compartidas,
-`asignaciones_profesor` en 0— vive **solo** en
+Lo que de aquí es un **pendiente** —68 filas sin `periodo_id`, claves compartidas— vive **solo** en
 `docs/sistema/pendientes.json`, con su comando de verificación.
 
 ## 5b. Inscripciones y credenciales — decisiones cerradas
