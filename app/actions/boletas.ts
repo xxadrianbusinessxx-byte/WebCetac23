@@ -29,6 +29,7 @@ import {
   type VistaBoleta,
 } from "@/lib/escolar/administracion/boleta";
 import { alcanceVistaBoleta } from "@/lib/escolar/administracion/boleta-puro";
+import { puedeEditarPlantilla } from "@/lib/escolar/plantilla/plantilla-vista-puro";
 import { leerEntrada } from "@/lib/validacion/leer-form-data";
 import {
   esquemaActivarBoleta,
@@ -62,6 +63,8 @@ export async function actionBoletaAlumno(entrada: unknown): Promise<VistaBoleta>
       // La familia NUNCA elige el parcial: lo pone la activación.
       evaluacionId: alcance === "personal" ? e.datos.evaluacionId || null : null,
       ahora: new Date(),
+      // PROMPT AG: el botón «Editar diseño» se lo lleva la respuesta (decisión 14).
+      puedeEditarPlantilla: puedeEditarPlantilla(g.sesion.rol),
     });
   } catch (err) {
     console.error("[boletas] actionBoletaAlumno", err);

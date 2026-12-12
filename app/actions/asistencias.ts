@@ -39,6 +39,10 @@ import {
   totalBloquesGrupoPorDia,
 } from "@/lib/escolar/horario/horario-semanal";
 import { listarGrupoIdsAsignadosProfesor } from "@/lib/escolar/catalogo/asignaciones-profesor";
+// PROMPT AG: el diseño del panel viaja dentro de la respuesta (decisión 14).
+import { plantillaVigente } from "@/lib/escolar/plantilla/plantilla-vista";
+import { puedeEditarPlantilla } from "@/lib/escolar/plantilla/plantilla-vista-puro";
+import type { PlantillaVista } from "@/lib/escolar/plantilla/plantilla-vista-puro";
 import { leerFormData } from "@/lib/validacion/leer-form-data";
 import { esquemaArchivoAsistencias } from "@/lib/validacion/esquemas-puro";
 import { consultarPeriodo } from "@/lib/escolar/ciclo/ciclo-estado";
@@ -303,6 +307,10 @@ export async function actionObtenerEstadosAsistenciaAlumno(input: {
         parciales: { id: string; numero: number; nombre: string }[];
       }[];
       diasSinParcial: string[];
+      /** PROMPT AG: el diseño del panel, ya resuelto (plantel > predeterminada). */
+      plantilla: PlantillaVista;
+      /** El botón «Editar diseño» solo con `plantilla.editar` (decisión 14). */
+      puedeEditarPlantilla: boolean;
     }
   | { ok: false; error: string }
 > {
@@ -393,18 +401,22 @@ export async function actionObtenerEstadosAsistenciaAlumno(input: {
     materiasAsignadas = alcance.materiasAsignadas;
   }
 
-  const dias = await obtenerEstadosAsistenciaAlumno(supabase, {
-    curp,
-    grado,
-    grupo,
-    carrera: carrera || undefined,
-    ciclo: operativo.periodoNombre,
-    periodoId: operativo.periodoId,
-    profesorId: esRol(sesion.rol, "maestro") ? sesion.profesorId : null,
-    materiasAsignadas,
-    grupoId,
-    cacheCalendario: true, // PROMPT Z: solo lectura
-  });
+  // PROMPT AG: el diseño del panel, en paralelo con los días (decisión 14).
+  const [dias, plantilla] = await Promise.all([
+    obtenerEstadosAsistenciaAlumno(supabase, {
+      curp,
+      grado,
+      grupo,
+      carrera: carrera || undefined,
+      ciclo: operativo.periodoNombre,
+      periodoId: operativo.periodoId,
+      profesorId: esRol(sesion.rol, "maestro") ? sesion.profesorId : null,
+      materiasAsignadas,
+      grupoId,
+      cacheCalendario: true, // PROMPT Z: solo lectura
+    }),
+    plantillaVigente(supabase, { vista: "asistencia" }),
+  ]);
 
   const resumen = resumenAsistenciaPorParcial(
     dias.map((d) => ({
@@ -429,6 +441,8 @@ export async function actionObtenerEstadosAsistenciaAlumno(input: {
     resumenPorParcial: resumen.resumenes,
     conflictosParcial: resumen.conflictos,
     diasSinParcial: resumen.diasSinParcial,
+    plantilla,
+    puedeEditarPlantilla: puedeEditarPlantilla(sesion.rol),
   };
 }
 

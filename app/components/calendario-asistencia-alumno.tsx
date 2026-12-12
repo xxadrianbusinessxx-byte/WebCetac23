@@ -11,9 +11,7 @@ import {
   actionSolicitarJustificacionConArchivo,
 } from "@/app/actions/justificaciones";
 import type {
-  ColorDia,
   DiaEstadoAsistencia,
-  MateriaDelDia,
   ResumenPorParcial,
 } from "@/lib/escolar/asistencia/asistencias";
 import { totalesEnClases } from "@/lib/escolar/asistencia/asistencia-dia-materia";
@@ -21,6 +19,13 @@ import { diaTieneFaltaJustificable } from "@/lib/escolar/asistencia/justificacio
 import { diasPorColorVacio } from "@/lib/escolar/asistencia/asistencia-parcial";
 import type { FilaJustificacion } from "@/lib/escolar/asistencia/justificaciones";
 import { fechaISO } from "@/lib/escolar/ciclo/calendario";
+// PROMPT AG (decisión 14): las secciones de abajo las dibuja la plantilla.
+import { PanelConPlantilla } from "@/app/components/plantilla-vista/render-panel";
+import {
+  dibujarBloqueAsistencia,
+} from "@/app/components/plantilla-vista/bloques-asistencia";
+import { plantillaPredeterminada } from "@/lib/escolar/plantilla/plantilla-vista-puro";
+import type { PlantillaVista } from "@/lib/escolar/plantilla/plantilla-vista-puro";
 
 
 /**
@@ -69,6 +74,10 @@ type ContextoAsistenciaAlumno = {
     parciales: { id: string; numero: number; nombre: string }[];
   }[];
   diasSinParcial: string[];
+  /** PROMPT AG: el diseño del panel, ya resuelto en el servidor. */
+  plantilla: PlantillaVista;
+  /** El botón «Editar diseño» solo con `plantilla.editar` (decisión 14). */
+  puedeEditarPlantilla: boolean;
 };
 
 
@@ -117,88 +126,11 @@ function GreyActionPill({
  * tokens: `--oc-alert` es solo punto; el texto va con `--oc-alert-text`. Lo
  * mismo con el naranja nuevo (`--oc-warn` / `--oc-warn-text`). Nada de hex.
  */
-const INFO_COLOR: Record<
-  ColorDia,
-  { etiqueta: string; corta: string; clase: string; punto: string; texto: string }
-> = {
-  verde: {
-    etiqueta: "Asistió a todo",
-    corta: "completa",
-    clase: "bg-[var(--oc-ok)]/20 border-[var(--oc-ok)]/60 text-[var(--oc-text)]",
-    punto: "bg-[var(--oc-ok)]",
-    texto: "text-[var(--oc-ok)]",
-  },
-  naranja: {
-    etiqueta: "Asistió a la mitad o más",
-    corta: "mitad o más",
-    clase:
-      "bg-[var(--oc-warn)]/20 border-[var(--oc-warn)]/60 text-[var(--oc-warn-text)]",
-    punto: "bg-[var(--oc-warn)]",
-    texto: "text-[var(--oc-warn-text)]",
-  },
-  rojo: {
-    etiqueta: "Asistió a menos de la mitad",
-    corta: "menos de la mitad",
-    clase:
-      "bg-[var(--oc-alert)]/20 border-[var(--oc-alert)]/60 text-[var(--oc-alert-text)]",
-    punto: "bg-[var(--oc-alert)]",
-    texto: "text-[var(--oc-alert-text)]",
-  },
-  pendiente: {
-    etiqueta: "Pendiente",
-    corta: "pendiente",
-    clase: "bg-[var(--oc-input)] border-[var(--oc-border-active)] text-[var(--oc-text)]",
-    punto: "bg-[var(--oc-muted)]",
-    texto: "text-[var(--oc-text)]",
-  },
-  sin_clase: {
-    etiqueta: "Sin clase",
-    corta: "sin clase",
-    clase: "bg-[var(--oc-surface)] border-[var(--oc-border)] text-[var(--oc-muted)]",
-    punto: "bg-[var(--oc-border)]",
-    texto: "text-[var(--oc-muted)]",
-  },
-};
-
-/** Orden único de los colores: leyenda, resumen del mes y resumen por parcial. */
-const ORDEN_COLORES: readonly ColorDia[] = [
-  "verde",
-  "naranja",
-  "rojo",
-  "pendiente",
-  "sin_clase",
-];
-
-/** Texto de UNA línea de materia en el detalle del día (PROMPT S · B). */
-function lineaMateria(m: MateriaDelDia): string {
-  if (m.tipo === "justificacion") return m.nombre;
-  if (m.estado === "pendiente") return `${m.nombre} · pendiente`;
-  const asistidas = m.asistidas ?? 0;
-  if (m.clasesJustificadas > 0) {
-    return `${m.nombre} · ${asistidas} de ${m.clases} — justificada`;
-  }
-  if (m.estado === "completa") return `${m.nombre} · ${asistidas} de ${m.clases} ✓`;
-  if (m.estado === "falta") return `${m.nombre} · ${asistidas} de ${m.clases} — faltó`;
-  return `${m.nombre} · ${asistidas} de ${m.clases}`;
-}
-
-const NOMBRES_MESES = [
-  "Enero",
-  "Febrero",
-  "Marzo",
-  "Abril",
-  "Mayo",
-  "Junio",
-  "Julio",
-  "Agosto",
-  "Septiembre",
-  "Octubre",
-  "Noviembre",
-  "Diciembre",
-];
-
-const NOMBRES_DIAS = ["L", "M", "M", "J", "V", "S", "D"];
-
+/**
+ * PROMPT AG (decisión 14): INFO_COLOR, ORDEN_COLORES, `lineaMateria` y los
+ * nombres de meses/días viven ahora en `plantilla-vista/bloques-asistencia.tsx`
+ * (los rótulos de la leyenda son de la vista y se dibujan ahí).
+ */
 export function CalendarioAsistenciaAlumno({
   curp,
   nombreAlumno,
@@ -259,6 +191,8 @@ export function CalendarioAsistenciaAlumno({
             resumenPorParcial: res.resumenPorParcial,
             conflictosParcial: res.conflictosParcial,
             diasSinParcial: res.diasSinParcial,
+            plantilla: res.plantilla,
+            puedeEditarPlantilla: res.puedeEditarPlantilla,
           });
         } else {
           setDias([]);
@@ -436,302 +370,175 @@ export function CalendarioAsistenciaAlumno({
           Cargando asistencia…
         </p>
       ) : (
-        <>
-          {/* Resumen */}
-          <div className="flex flex-wrap items-center justify-center gap-2 rounded-3xl border border-[var(--oc-border)] bg-[var(--oc-input)] p-3 text-[10px] font-bold text-[var(--oc-text)]">
-            {ORDEN_COLORES.map((c) => (
-              <span key={c} className="flex items-center gap-1" title={INFO_COLOR[c].etiqueta}>
-                <span className={`h-2 w-2 rounded-full ${INFO_COLOR[c].punto}`} />
-                {resumen.porColor[c]} {INFO_COLOR[c].corta}
-              </span>
-            ))}
-            <span className="ml-1 rounded-full border border-[var(--oc-border-active)] bg-[var(--oc-surface)] px-3 py-1 text-[11px] font-extrabold text-[var(--oc-text)]">
-              {resumen.porcentaje}% asistencia
-            </span>
-          </div>
-
-          {/* Desglose POR PARCIAL (derivado del ciclo, resuelto en servidor) */}
-          {datos && datos.resumenPorParcial.length > 0 && (
-            <div className="flex flex-col gap-1.5 rounded-3xl border border-[var(--oc-border)] bg-[var(--oc-input)] p-3 text-[10px] font-bold text-[var(--oc-text)]">
-              <p className="text-center text-[10px] font-extrabold uppercase tracking-wide text-[var(--oc-muted)]">
-                Por parcial
-              </p>
-              {datos.resumenPorParcial.map((r) => (
-                <div
-                  key={r.parcial.id}
-                  className="flex flex-wrap items-center justify-between gap-2"
-                >
-                  <span className="text-[10px] font-extrabold uppercase tracking-wide text-[var(--oc-text)]">
-                    {r.parcial.nombre} · {r.parcial.fecha_inicio} a{" "}
-                    {r.parcial.fecha_fin}
-                  </span>
-                  <span className="flex flex-wrap items-center gap-2">
-                    {ORDEN_COLORES.map((c) => (
-                      <span key={c} className="flex items-center gap-1" title={INFO_COLOR[c].etiqueta}>
-                        <span className={`h-2 w-2 rounded-full ${INFO_COLOR[c].punto}`} />
-                        {r.diasPorColor[c]}
-                      </span>
-                    ))}
-                    <span className="rounded-full border border-[var(--oc-border-active)] bg-[var(--oc-surface)] px-2 py-0.5 text-[10px] font-extrabold text-[var(--oc-text)]">
-                      {r.porcentaje}%
-                    </span>
-                  </span>
-                </div>
-              ))}
-              {datos.conflictosParcial.length > 0 && (
-                <p className="text-[10px] font-semibold text-[var(--oc-alert-text)]" role="alert">
-                  {datos.conflictosParcial.length} día(s) caen en parciales
-                  solapados y no se cuentan en ningún resumen.
-                </p>
-              )}
-              {datos.diasSinParcial.length > 0 && (
-                <p className="text-[10px] font-semibold text-[var(--oc-alert-text)]">
-                  {datos.diasSinParcial.length} día(s) no pertenecen a ningún
-                  parcial activo y no se asignan a un parcial.
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Leyenda */}
-          <div className="flex flex-wrap items-center justify-center gap-3 rounded-full border border-[var(--oc-border)] bg-[var(--oc-input)] px-3 py-2 text-[10px] font-bold text-[var(--oc-muted)]">
-            {ORDEN_COLORES.map((c) => (
-              <span key={c} className="flex items-center gap-1">
-                <span className={`h-2 w-2 rounded-full ${INFO_COLOR[c].punto}`} />
-                {INFO_COLOR[c].etiqueta}
-              </span>
-            ))}
-          </div>
-
-          {/* Calendario visual mensual */}
-          <div className="rounded-3xl border border-[var(--oc-border)] bg-[var(--oc-input)] p-3">
-            <div className="mb-2 flex items-center justify-between">
-              <GreyActionPill onClick={() => cambiarMes(-1)}>‹</GreyActionPill>
-              <p className="text-sm font-extrabold uppercase tracking-wide text-[var(--oc-text)]">
-                {NOMBRES_MESES[mesVisible.getMonth()]} {mesVisible.getFullYear()}
-              </p>
-              <GreyActionPill onClick={() => cambiarMes(1)}>›</GreyActionPill>
-            </div>
-
-            <div className="grid grid-cols-7 gap-1">
-              {NOMBRES_DIAS.map((d, i) => (
-                <div
-                  key={i}
-                  className="pb-1 text-center text-[10px] font-extrabold uppercase tracking-wide text-[var(--oc-muted)]"
-                >
-                  {d}
-                </div>
-              ))}
-              {celdasMes.map((fecha, i) => {
-                if (!fecha) return <div key={`v-${i}`} />;
-                const dia = diasPorFecha.get(fecha);
-                const color: ColorDia = dia?.color ?? "sin_clase";
-                const info = INFO_COLOR[color];
-                const esSeleccionado = seleccionado === fecha;
-                const esHoy = fecha === fechaISO(hoy);
-                return (
-                  <button
-                    key={fecha}
-                    type="button"
-                    onClick={() => {
-                      setSeleccionado(fecha);
-                      setMensajeJustificacion(null);
-                      setMensajeAnulacion(null);
-                    }}
-                    className={`flex min-h-[3rem] flex-col items-center justify-center rounded-xl border p-1 text-xs font-bold transition hover:brightness-105 sm:min-h-[3.5rem] ${info.clase} ${
-                      esSeleccionado ? "ring-2 ring-[var(--oc-border-active)]" : ""
-                    } ${esHoy ? "outline outline-2 outline-[var(--oc-border-active)]" : ""}`}
-                    title={info.etiqueta}
-                  >
-                    <span>{Number(fecha.slice(8))}</span>
-                    <span className={`h-1.5 w-1.5 rounded-full ${info.punto}`} />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Detalle del día seleccionado */}
-          {seleccionado && diaSeleccionado && (
-            <div className="rounded-3xl border border-[var(--oc-border-active)] bg-[var(--oc-input)] p-4">
-              <p className="mb-2 text-center text-[10px] font-extrabold uppercase tracking-wide text-[var(--oc-muted)]">
-                {seleccionado} · {INFO_COLOR[diaSeleccionado.color].etiqueta}
-              </p>
-              {diaSeleccionado.materias.length > 0 ? (
-                <div className="flex flex-col gap-2 text-xs font-semibold text-[var(--oc-text)]">
-                  <p className="text-center font-extrabold">
-                    Hubo{" "}
-                    {diaSeleccionado.materias.reduce((s, m) => s + m.clases, 0)}{" "}
-                    clases · asistió a{" "}
-                    {diaSeleccionado.materias.reduce(
-                      (s, m) => s + (m.asistidas ?? 0),
-                      0,
-                    )}
-                  </p>
-                  <ul className="flex flex-col gap-1">
-                    {diaSeleccionado.materias.map((m, i) => (
-                      <li
-                        key={`${m.grupoMateriaId ?? "null"}-${i}`}
-                        className="text-center"
-                      >
-                        {lineaMateria(m)}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-1 text-xs font-semibold text-[var(--oc-text)]">
-                  <p>Clases esperadas: {diaSeleccionado.clasesEsperadas}</p>
-                  <p>
-                    Clases asistidas:{" "}
-                    {diaSeleccionado.clasesAsistidas === null
-                      ? "—"
-                      : diaSeleccionado.clasesAsistidas}
-                  </p>
-                </div>
-              )}
-
-              {/* Envían el padre y el directivo (`justificacion.solicitar`).
-                  Se puede pedir en cualquier día con falta REGISTRADA sin
-                  cubrir —rojo o naranja—; qué materias se justifican lo
-                  decide el profesor (las suyas) o la dirección (todas). */}
-              {permitirJustificacion &&
-                (justificacionDia ||
-                  diaTieneFaltaJustificable(diaSeleccionado.materias)) && (
-                  <div className="mt-3 flex flex-col gap-2">
-                    <p className="text-center text-[10px] font-extrabold uppercase tracking-wide text-[var(--oc-muted)]">
-                      Justificación de la falta
-                    </p>
-                    {justificacionDia ? (
-                      <p
-                        role="status"
-                        className={`rounded-2xl border px-4 py-3 text-center text-xs font-bold ${
-                          justificacionDia.estado === "pendiente"
-                            ? "border-[var(--oc-border-active)] bg-[var(--oc-input)] text-[var(--oc-text)]"
-                            : justificacionDia.estado === "rechazada"
-                              ? "border-[var(--oc-alert)]/60 bg-[var(--oc-alert)]/15 text-[var(--oc-alert-text)]"
-                              : "border-[var(--oc-ok)]/60 bg-[var(--oc-ok)]/15 text-[var(--oc-text)]"
-                        }`}
-                      >
-                        {justificacionDia.estado === "pendiente"
-                          ? "Justificación enviada — la revisan el profesor de cada materia y la dirección."
-                          : justificacionDia.estado === "rechazada"
-                            ? `Justificación rechazada: ${
-                                justificacionDia.motivo_rechazo ||
-                                "sin motivo registrado"
-                              }`
-                            : "Justificación aprobada: se justificó el día completo."}
-                      </p>
-                    ) : (
-                      <>
-                        <textarea
-                          value={motivo}
-                          onChange={(e) => setMotivo(e.target.value)}
-                          rows={2}
-                          maxLength={500}
-                          placeholder="Motivo de la falta (obligatorio)…"
-                          className="w-full resize-none rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-input)] px-4 py-3 text-sm font-semibold text-[var(--oc-text)]"
-                        />
-                        <label className="flex flex-col items-center gap-1 rounded-2xl border border-dashed border-[var(--oc-border)] bg-[var(--oc-input)] px-4 py-3 text-xs font-bold text-[var(--oc-text)]">
-                          <span>
-                            {archivo
-                              ? `Archivo listo: ${archivo.name}`
-                              : "Adjuntar justificante (PDF, JPG o PNG; obligatorio)"}
-                          </span>
-                          <input
-                            type="file"
-                            accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
-                            onChange={(e) => {
-                              setArchivo(e.target.files?.[0] ?? null);
-                              setMensajeJustificacion(null);
-                            }}
-                            className="max-w-full text-[11px] font-semibold text-[var(--oc-text)] file:mr-3 file:rounded-full file:border-0 file:bg-[var(--oc-mint)] file:px-4 file:py-1.5 file:text-[11px] file:font-extrabold file:uppercase file:text-[var(--oc-mint-ink)]"
-                            aria-label="Seleccionar archivo de justificación"
-                          />
-                        </label>
-                        <div className="flex flex-wrap justify-center gap-2">
-                          <GreyActionPill
-                            onClick={() => {
-                              setMotivo("");
-                              setArchivo(null);
-                              setMensajeJustificacion(null);
-                            }}
-                            disabled={guardandoJustificacion}
-                          >
-                            Cancelar
-                          </GreyActionPill>
-                          <GreyActionPill
-                            onClick={onSolicitarJustificacion}
-                            disabled={
-                              guardandoJustificacion ||
-                              !motivo.trim() ||
-                              !archivo
-                            }
-                          >
-                            {guardandoJustificacion
-                              ? "Enviando…"
-                              : "Enviar justificación"}
-                          </GreyActionPill>
+        // PROMPT AG (decisión 14): las cinco secciones las dibuja la plantilla
+        // que viaja en la respuesta (o la predeterminada, que se ve igual).
+        // El estado (mes, día elegido, justificar, anular) sigue aquí abajo.
+        <PanelConPlantilla
+          plantilla={datos?.plantilla ?? plantillaPredeterminada("asistencia")}
+          dibujar={(bloque) =>
+            dibujarBloqueAsistencia(bloque, {
+              nombreAlumno,
+              resumen,
+              resumenPorParcial: datos?.resumenPorParcial ?? [],
+              conflictos: datos?.conflictosParcial ?? [],
+              diasSinParcial: datos?.diasSinParcial ?? [],
+              mesVisible,
+              celdasMes,
+              diasPorFecha,
+              seleccionado,
+              hoyISO: fechaISO(hoy),
+              onSeleccionarFecha: (fecha) => {
+                setSeleccionado(fecha);
+                setMensajeJustificacion(null);
+                setMensajeAnulacion(null);
+              },
+              cambiarMes,
+              extrasDetalle:
+                seleccionado && diaSeleccionado ? (
+                  <>
+                    {/* Envían el padre y el directivo (`justificacion.solicitar`).
+                        Se puede pedir en cualquier día con falta REGISTRADA sin
+                        cubrir —rojo o naranja—; qué materias se justifican lo
+                        decide el profesor (las suyas) o la dirección (todas). */}
+                    {permitirJustificacion &&
+                      (justificacionDia ||
+                        diaTieneFaltaJustificable(diaSeleccionado.materias)) && (
+                        <div className="mt-3 flex flex-col gap-2">
+                          <p className="text-center text-[10px] font-extrabold uppercase tracking-wide text-[var(--oc-muted)]">
+                            Justificación de la falta
+                          </p>
+                          {justificacionDia ? (
+                            <p
+                              role="status"
+                              className={`rounded-2xl border px-4 py-3 text-center text-xs font-bold ${
+                                justificacionDia.estado === "pendiente"
+                                  ? "border-[var(--oc-border-active)] bg-[var(--oc-input)] text-[var(--oc-text)]"
+                                  : justificacionDia.estado === "rechazada"
+                                    ? "border-[var(--oc-alert)]/60 bg-[var(--oc-alert)]/15 text-[var(--oc-alert-text)]"
+                                    : "border-[var(--oc-ok)]/60 bg-[var(--oc-ok)]/15 text-[var(--oc-text)]"
+                              }`}
+                            >
+                              {justificacionDia.estado === "pendiente"
+                                ? "Justificación enviada — la revisan el profesor de cada materia y la dirección."
+                                : justificacionDia.estado === "rechazada"
+                                  ? `Justificación rechazada: ${
+                                      justificacionDia.motivo_rechazo ||
+                                      "sin motivo registrado"
+                                    }`
+                                  : "Justificación aprobada: se justificó el día completo."}
+                            </p>
+                          ) : (
+                            <>
+                              <textarea
+                                value={motivo}
+                                onChange={(e) => setMotivo(e.target.value)}
+                                rows={2}
+                                maxLength={500}
+                                placeholder="Motivo de la falta (obligatorio)…"
+                                className="w-full resize-none rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-input)] px-4 py-3 text-sm font-semibold text-[var(--oc-text)]"
+                              />
+                              <label className="flex flex-col items-center gap-1 rounded-2xl border border-dashed border-[var(--oc-border)] bg-[var(--oc-input)] px-4 py-3 text-xs font-bold text-[var(--oc-text)]">
+                                <span>
+                                  {archivo
+                                    ? `Archivo listo: ${archivo.name}`
+                                    : "Adjuntar justificante (PDF, JPG o PNG; obligatorio)"}
+                                </span>
+                                <input
+                                  type="file"
+                                  accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+                                  onChange={(e) => {
+                                    setArchivo(e.target.files?.[0] ?? null);
+                                    setMensajeJustificacion(null);
+                                  }}
+                                  className="max-w-full text-[11px] font-semibold text-[var(--oc-text)] file:mr-3 file:rounded-full file:border-0 file:bg-[var(--oc-mint)] file:px-4 file:py-1.5 file:text-[11px] file:font-extrabold file:uppercase file:text-[var(--oc-mint-ink)]"
+                                  aria-label="Seleccionar archivo de justificación"
+                                />
+                              </label>
+                              <div className="flex flex-wrap justify-center gap-2">
+                                <GreyActionPill
+                                  onClick={() => {
+                                    setMotivo("");
+                                    setArchivo(null);
+                                    setMensajeJustificacion(null);
+                                  }}
+                                  disabled={guardandoJustificacion}
+                                >
+                                  Cancelar
+                                </GreyActionPill>
+                                <GreyActionPill
+                                  onClick={onSolicitarJustificacion}
+                                  disabled={
+                                    guardandoJustificacion ||
+                                    !motivo.trim() ||
+                                    !archivo
+                                  }
+                                >
+                                  {guardandoJustificacion
+                                    ? "Enviando…"
+                                    : "Enviar justificación"}
+                                </GreyActionPill>
+                              </div>
+                            </>
+                          )}
+                          {mensajeJustificacion && (
+                            <p
+                              className={`text-center text-xs font-semibold ${
+                                mensajeJustificacion.startsWith("Justificación enviada")
+                                  ? "text-[var(--oc-text)]"
+                                  : "text-[var(--oc-alert-text)]"
+                              }`}
+                              role="status"
+                            >
+                              {mensajeJustificacion}
+                            </p>
+                          )}
                         </div>
-                      </>
-                    )}
-                    {mensajeJustificacion && (
-                      <p
-                        className={`text-center text-xs font-semibold ${
-                          mensajeJustificacion.startsWith("Justificación enviada")
-                            ? "text-[var(--oc-text)]"
-                            : "text-[var(--oc-alert-text)]"
-                        }`}
-                        role="status"
-                      >
-                        {mensajeJustificacion}
-                      </p>
-                    )}
-                  </div>
-                )}
+                      )}
 
-              {/* BLOQUE 9 (PIEZA 4) + PROMPT S (B) — Anular POR MATERIA: un botón
-                  por línea de materia con asistencia registrada; en líneas
-                  legacy o de justificación no aparece. */}
-              {permitirAnulacion &&
-                profesorClave &&
-                diaSeleccionado.materias.some(
-                  (m) => m.grupoMateriaId != null && (m.asistidas ?? 0) > 0,
-                ) && (
-                  <div className="mt-3 flex flex-col items-center gap-2">
-                    <p className="text-center text-[10px] font-extrabold uppercase tracking-wide text-[var(--oc-muted)]">
-                      Anular asistencia registrada por ti
-                    </p>
-                    {diaSeleccionado.materias
-                      .filter(
+                    {/* BLOQUE 9 (PIEZA 4) + PROMPT S (B) — Anular POR MATERIA: un botón
+                        por línea de materia con asistencia registrada; en líneas
+                        legacy o de justificación no aparece. */}
+                    {permitirAnulacion &&
+                      profesorClave &&
+                      diaSeleccionado.materias.some(
                         (m) => m.grupoMateriaId != null && (m.asistidas ?? 0) > 0,
-                      )
-                      .map((m) => (
-                        <GreyActionPill
-                          key={m.grupoMateriaId!}
-                          onClick={() => void onAnular(m.grupoMateriaId!)}
-                          disabled={anulando}
-                        >
-                          {anulando ? "Anulando…" : `Anular ${m.nombre}`}
-                        </GreyActionPill>
-                      ))}
-                    {mensajeAnulacion && (
-                      <p
-                        className={`text-center text-xs font-semibold ${
-                          mensajeAnulacion.startsWith("Asistencia anulada")
-                            ? "text-[var(--oc-text)]"
-                            : "text-[var(--oc-alert-text)]"
-                        }`}
-                        role="status"
-                      >
-                        {mensajeAnulacion}
-                      </p>
-                    )}
-                  </div>
-                )}
-            </div>
-          )}
-        </>
+                      ) && (
+                        <div className="mt-3 flex flex-col items-center gap-2">
+                          <p className="text-center text-[10px] font-extrabold uppercase tracking-wide text-[var(--oc-muted)]">
+                            Anular asistencia registrada por ti
+                          </p>
+                          {diaSeleccionado.materias
+                            .filter(
+                              (m) => m.grupoMateriaId != null && (m.asistidas ?? 0) > 0,
+                            )
+                            .map((m) => (
+                              <GreyActionPill
+                                key={m.grupoMateriaId!}
+                                onClick={() => void onAnular(m.grupoMateriaId!)}
+                                disabled={anulando}
+                              >
+                                {anulando ? "Anulando…" : `Anular ${m.nombre}`}
+                              </GreyActionPill>
+                            ))}
+                          {mensajeAnulacion && (
+                            <p
+                              className={`text-center text-xs font-semibold ${
+                                mensajeAnulacion.startsWith("Asistencia anulada")
+                                  ? "text-[var(--oc-text)]"
+                                  : "text-[var(--oc-alert-text)]"
+                              }`}
+                              role="status"
+                            >
+                              {mensajeAnulacion}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                  </>
+                ) : null,
+            })
+          }
+        />
       )}
     </div>
   );

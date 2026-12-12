@@ -42,6 +42,11 @@ import type { VistaRegistroAlumno } from "@/lib/escolar/alumno/registro-alumno";
 import { DocumentosPanel } from "@/app/components/documentos-panel";
 import { ActividadesPanel } from "@/app/components/actividades-panel";
 import { BoletaAlumnoPanel } from "@/app/components/boleta-vista";
+import { PanelConPlantilla } from "@/app/components/plantilla-vista/render-panel";
+import { dibujarBloqueCalificaciones } from "@/app/components/plantilla-vista/bloques-calificaciones";
+import {
+  plantillaPredeterminada,
+} from "@/lib/escolar/plantilla/plantilla-vista-puro";
 import { CredencialQrPanel } from "@/app/components/credencial-qr-panel";
 import { SesionesProgramadasPanel } from "@/app/components/sesiones-programadas-panel";
 import { SolicitudesConstanciaPanel } from "@/app/components/solicitudes-constancia-panel";
@@ -148,42 +153,8 @@ function Aviso({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * Un grupo de notas (actividades, parciales, resultado) en la forma de lista
- * que ya usaba la pieza. `clave` es el encabezado del Excel; `valor` null es
- * «no hay nota» y se pinta «—», nunca `0` (que es «sacó cero»).
- */
-function listaNotas({
-  titulo,
-  items,
-}: {
-  titulo: string;
-  items: { clave: string | null; valor: number | null }[];
-}) {
-  if (items.length === 0) return null;
-  return (
-    <div className="rounded-3xl border border-[var(--oc-border)] bg-[var(--oc-input)] p-3 sm:p-4">
-      <p className="mb-2 text-center text-[10px] font-extrabold uppercase tracking-widest text-[var(--oc-muted)]">
-        {titulo}
-      </p>
-      <ul className="flex flex-col gap-1.5">
-        {items.map((it, i) => (
-          <li
-            key={`${it.clave ?? "sin-clave"}-${i}`}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2"
-          >
-            <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">
-              {it.clave ?? "—"}
-            </span>
-            <span className="text-sm font-extrabold text-[var(--oc-text)]">
-              {it.valor ?? "—"}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+// La lista de notas que vivía aquí (`listaNotas`) ahora la dibuja la plantilla:
+// está en `plantilla-vista/bloques-calificaciones.tsx` (PROMPT AG, decisión 14).
 
 /**
  * Campos ESTRUCTURADOS de ETIQUETAS PERSONALES de un grupo (Fase 3, punto A).
@@ -536,35 +507,30 @@ export function ContenidoAlumnoOceano({
         </ul>
 
         <div className="flex min-h-[220px] flex-1 flex-col rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-6 sm:min-h-[280px]">
-          <p className="mb-3 text-center text-sm font-extrabold uppercase tracking-widest text-[var(--oc-text)]">
-            {materiaActual.nombreVisible ?? materiaActual.nombre}
-          </p>
           {notasCargadas === null ? (
             <p className="w-full text-center text-sm font-semibold text-[var(--oc-muted)]">
               Cargando calificaciones…
             </p>
-          ) : hayNotas ? (
-            <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
-              {listaNotas({ titulo: "Actividades", items: actividades })}
-              {listaNotas({ titulo: "Evaluaciones", items: parciales })}
-              {listaNotas({ titulo: "Resultado", items: resultado })}
-              {notas?.promedioActividades != null && (
-                <div className="sm:col-span-2">
-                  <div className="rounded-3xl border border-[var(--oc-border-active)] bg-[var(--oc-input)] p-3 sm:p-4">
-                    <p className="mb-1 text-center text-[10px] font-extrabold uppercase tracking-widest text-[var(--oc-muted)]">
-                      Promedio calculado
-                    </p>
-                    <p className="text-center text-2xl font-extrabold text-[var(--oc-text)]">
-                      {notas?.promedioActividades}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
           ) : (
-            <p className="w-full text-center text-sm font-semibold text-[var(--oc-muted)]">
-              Tu profesor aún no ha subido calificaciones de esta materia.
-            </p>
+            // PROMPT AG (decisión 14): el detalle lo dibuja la plantilla que
+            // viaja en la respuesta (o la predeterminada, que se ve igual).
+            <PanelConPlantilla
+              plantilla={notasCargadas.vista?.plantilla ?? plantillaPredeterminada("calificaciones")}
+              dibujar={(bloque) =>
+                dibujarBloqueCalificaciones(bloque, {
+                  materia: materiaActual.nombreVisible ?? materiaActual.nombre,
+                  grado: materiaActual.grado,
+                  grupo: materiaActual.grupo,
+                  promedio: notas?.promedio ?? null,
+                  final: notas?.final ?? null,
+                  promedioActividades: notas?.promedioActividades ?? null,
+                  actividades,
+                  parciales,
+                  resultado,
+                  hayNotas,
+                })
+              }
+            />
           )}
         </div>
       </div>

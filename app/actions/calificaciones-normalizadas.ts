@@ -89,6 +89,10 @@ import {
   canonizarEncabezados,
   obtenerMapeoPorGrupoMateria,
 } from "@/lib/escolar/materia/mapeo-columnas-materia";
+// PROMPT AG: el diseño de la pieza viaja dentro de la respuesta (decisión 14).
+import { plantillaVigente } from "@/lib/escolar/plantilla/plantilla-vista";
+import { puedeEditarPlantilla } from "@/lib/escolar/plantilla/plantilla-vista-puro";
+import type { PlantillaVista } from "@/lib/escolar/plantilla/plantilla-vista-puro";
 
 type Fallo = { ok: false; error: string };
 const fallo = (error: string): Fallo => ({ ok: false, error });
@@ -151,6 +155,11 @@ export type NotasDeMateria = {
  *  sus notas de esa materia. */
 export type VistaCalificacionesAlumno = NotasDeMateria & {
   materias: MateriaDelAlumno[];
+  /** PROMPT AG: el diseño de la pieza, ya resuelto (materia > plantel >
+   *  predeterminada). Solo llega cuando se pidió UNA materia. */
+  plantilla?: PlantillaVista;
+  /** El botón «Editar diseño» solo con `plantilla.editar` (decisión 14). */
+  puedeEditarPlantilla?: boolean;
 };
 
 const vistaVacia = (curp: string, materias: MateriaDelAlumno[]): VistaCalificacionesAlumno => ({
@@ -198,7 +207,12 @@ export async function actionVistaCalificacionesAlumno(
     return vistaVacia(curp, materias);
   }
 
-  return { ...(await armarVista(supabase, curp, grupoMateriaId)), materias };
+  // PROMPT AG: el diseño de la pieza, en paralelo con las notas (decisión 14).
+  const [notas, plantilla] = await Promise.all([
+    armarVista(supabase, curp, grupoMateriaId),
+    plantillaVigente(supabase, { vista: "calificaciones", grupoMateriaId }),
+  ]);
+  return { ...notas, materias, plantilla, puedeEditarPlantilla: puedeEditarPlantilla(g.sesion.rol) };
 }
 
 /** Las notas de un alumno en una materia, ya agrupadas. Sin autorización:

@@ -21,6 +21,9 @@ import { leerNumeroControl } from "../alumno/numero-control.ts";
 import { resolverIdentidadAlumnoInscripcion } from "../asistencia/asistencias.ts";
 import { obtenerProfesoresPorIds } from "../catalogo/asignaciones-profesor.ts";
 import { nombreProfesor } from "../catalogo/profesores.ts";
+// PROMPT AG: el diseño de la hoja viaja dentro de la respuesta (decisión 14).
+import { plantillaVigente } from "../plantilla/plantilla-vista.ts";
+import type { PlantillaVista } from "../plantilla/plantilla-vista-puro.ts";
 import { TABLA_INSCRIPCIONES_ALUMNO, TABLA_REGISTRO_PARCIALES, TABLA_REGISTRO_PARCIALES_CARGAS } from "../tables.ts";
 import { cicloDeBoletas, leerActivacionesVigentes } from "./boleta.ts";
 import {
@@ -219,6 +222,10 @@ export type VistaRegistro =
       activado: boolean;
       hastaActivado: string | null;
       personal: boolean;
+      /** PROMPT AG: el diseño de la hoja, ya resuelto (plantel > predeterminada). */
+      plantilla: PlantillaVista;
+      /** El botón «Editar diseño» solo con `plantilla.editar` (decisión 14). */
+      puedeEditarPlantilla: boolean;
     }
   | { ok: true; disponible: false; mensaje: string }
   | { ok: false; error: string };
@@ -231,17 +238,19 @@ export type VistaRegistro =
 export async function registroDeAlumno(
   supabase: SupabaseClient,
   curp: string,
-  opciones: { alcance: AlcanceVista },
+  opciones: { alcance: AlcanceVista; puedeEditarPlantilla: boolean },
 ): Promise<VistaRegistro> {
   const familia = opciones.alcance === "familia";
   const noDisponible: VistaRegistro = { ok: true, disponible: false, mensaje: AVISO_REGISTRO_NO_DISPONIBLE };
   const sinRegistro = (error: string): VistaRegistro => (familia ? noDisponible : { ok: false, error });
 
-  const [alumno, numeroControl, identidad, ciclo] = await Promise.all([
+  const [alumno, numeroControl, identidad, ciclo, plantilla] = await Promise.all([
     buscarAlumnoPorCurp(supabase, curp),
     leerNumeroControl(supabase, curp),
     resolverIdentidadAlumnoInscripcion(supabase, curp),
     cicloDeBoletas(supabase),
+    // PROMPT AG — el diseño de la hoja, en paralelo con los datos (decisión 14).
+    plantillaVigente(supabase, { vista: "registro" }),
   ]);
   if (!alumno) return { ok: false, error: "No hay ningún alumno con esa CURP." };
   if (!ciclo.ok) return sinRegistro(ciclo.error);
@@ -299,5 +308,7 @@ export async function registroDeAlumno(
     activado: Boolean(tope),
     hastaActivado: tope?.nombre ?? null,
     personal: !familia,
+    plantilla,
+    puedeEditarPlantilla: opciones.puedeEditarPlantilla,
   };
 }

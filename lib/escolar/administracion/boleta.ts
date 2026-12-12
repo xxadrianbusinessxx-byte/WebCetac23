@@ -26,6 +26,9 @@ import { resolverIdentidadAlumnoInscripcion } from "../asistencia/asistencias.ts
 import { listarGruposPeriodoAdmin } from "../catalogo/inscripciones-borrador.ts";
 import { resolverOperativoConParciales } from "../ciclo/evaluaciones.ts";
 import { materiasDelAlumno, promediosDeAlumno } from "../materia/calificaciones.ts";
+// PROMPT AG: el diseño de la hoja viaja dentro de la respuesta (decisión 14).
+import { plantillaVigente } from "../plantilla/plantilla-vista.ts";
+import type { PlantillaVista } from "../plantilla/plantilla-vista-puro.ts";
 import { TABLA_BOLETAS_ACTIVACION } from "../tables.ts";
 import {
   activacionesDe,
@@ -293,6 +296,10 @@ export type VistaBoleta =
       activada: boolean;
       /** Parcial de esa activación, si la hay y es otro que el que se enseña. */
       parcialActivado: string | null;
+      /** PROMPT AG: el diseño de la hoja, ya resuelto (plantel > predeterminada). */
+      plantilla: PlantillaVista;
+      /** El botón «Editar diseño» solo con `plantilla.editar` (decisión 14). */
+      puedeEditarPlantilla: boolean;
     }
   | { ok: true; disponible: false; mensaje: string }
   | { ok: false; error: string };
@@ -307,14 +314,16 @@ export type VistaBoleta =
 export async function boletaDeAlumno(
   supabase: SupabaseClient,
   curp: string,
-  opciones: { alcance: AlcanceVista; evaluacionId: string | null; ahora: Date },
+  opciones: { alcance: AlcanceVista; evaluacionId: string | null; ahora: Date; puedeEditarPlantilla: boolean },
 ): Promise<VistaBoleta> {
-  const [alumno, numeroControl, identidad, operativo] = await Promise.all([
+  const [alumno, numeroControl, identidad, operativo, plantilla] = await Promise.all([
     buscarAlumnoPorCurp(supabase, curp),
     leerNumeroControl(supabase, curp),
     resolverIdentidadAlumnoInscripcion(supabase, curp),
     // PROMPT Z — lectura que se pinta: el ciclo y sus parciales, con caché corta.
     resolverOperativoConParciales(supabase, { cache: true }),
+    // PROMPT AG — el diseño de la hoja, en paralelo con los datos (decisión 14).
+    plantillaVigente(supabase, { vista: "boleta" }),
   ]);
   // A la familia no se le enseña el error técnico (ciclo, inscripción): para ella
   // la boleta simplemente no está disponible. El personal sí necesita el motivo.
@@ -409,5 +418,7 @@ export async function boletaDeAlumno(
     evaluacionId: elegido.id,
     activada: Boolean(aplica),
     parcialActivado: parcialActivado && parcialActivado !== elegido.nombre ? parcialActivado : null,
+    plantilla,
+    puedeEditarPlantilla: opciones.puedeEditarPlantilla,
   };
 }

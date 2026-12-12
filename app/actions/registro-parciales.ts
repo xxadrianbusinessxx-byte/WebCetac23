@@ -28,6 +28,7 @@ import {
   type UltimasCargas,
   type VistaRegistro,
 } from "@/lib/escolar/administracion/registro-parciales";
+import { puedeEditarPlantilla } from "@/lib/escolar/plantilla/plantilla-vista-puro";
 import { leerEntrada } from "@/lib/validacion/leer-form-data";
 import { esquemaHojaRegistro, esquemaLibroRegistro, esquemaRegistroAlumno } from "@/lib/validacion/esquemas-puro";
 
@@ -94,7 +95,11 @@ export async function actionRegistroAlumno(entrada: unknown): Promise<VistaRegis
     if (!acc.ok) return { ok: false, error: acc.error };
     const alcance = acc.acceso.puedeLeer ? alcanceVistaBoleta(acc.acceso.modo) : null;
     if (!alcance) return { ok: false, error: "No tienes permiso para ver el registro." };
-    return await registroDeAlumno(supabase, acc.curp, { alcance });
+    return await registroDeAlumno(supabase, acc.curp, {
+      alcance,
+      // PROMPT AG: el botón «Editar diseño» se lo lleva la respuesta (decisión 14).
+      puedeEditarPlantilla: puedeEditarPlantilla(g.sesion.rol),
+    });
   } catch (err) {
     console.error("[registro-parciales] actionRegistroAlumno", err);
     return { ok: false, error: "No se pudo armar el registro. Inténtalo de nuevo." };

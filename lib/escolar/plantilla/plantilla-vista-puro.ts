@@ -297,14 +297,10 @@ function textoOpciones(
 function textoOpcionalDe(
   opciones: Record<string, unknown>,
   clave: string,
-  max: number,
 ): string | null {
   const v = opciones[clave];
   return typeof v === "string" ? v : null;
 }
-
-const BOLEANO_DE = (opciones: Record<string, unknown>, clave: string, porDefecto: boolean): boolean =>
-  typeof opciones[clave] === "boolean" ? (opciones[clave] as boolean) : porDefecto;
 
 /** La presentación de un bloque de grupo de notas. */
 const PRESENTACIONES = ["tarjetas", "lista", "tabla"] as const;
@@ -386,7 +382,7 @@ function validarOpciones(vista: Vista, bloque: Bloque): string | null {
         const e = textoOpciones(bloque.id, o, clave, MAX_ROTULO, false);
         if (e) return e;
       }
-      const sinMaterias = textoOpcionalDe(o, "textoSinMaterias", MAX_TITULO);
+      const sinMaterias = textoOpcionalDe(o, "textoSinMaterias");
       if (sinMaterias === null && o.textoSinMaterias !== undefined) return "El texto de «textoSinMaterias» no es válido.";
       if (sinMaterias) {
         const e = validarCampos(vista, sinMaterias);
@@ -402,7 +398,7 @@ function validarOpciones(vista: Vista, bloque: Bloque): string | null {
         const e = textoOpciones(bloque.id, o, clave, MAX_ROTULO, false);
         if (e) return e;
       }
-      const sinNotas = textoOpcionalDe(o, "textoSinNotas", MAX_TITULO);
+      const sinNotas = textoOpcionalDe(o, "textoSinNotas");
       if (sinNotas === null && o.textoSinNotas !== undefined) return "El texto de «textoSinNotas» no es válido.";
       if (sinNotas) {
         const e = validarCampos(vista, sinNotas);
@@ -437,7 +433,7 @@ function validarOpciones(vista: Vista, bloque: Bloque): string | null {
     case "promedio_calculado": {
       const e = textoOpciones(bloque.id, o, "titulo", MAX_TITULO, false);
       if (e) return e;
-      const nota = textoOpcionalDe(o, "nota", MAX_TITULO);
+      const nota = textoOpcionalDe(o, "nota");
       if (nota === null && o.nota !== undefined) return "El texto de «nota» no es válido.";
       if (nota) {
         const e2 = validarCampos(vista, nota);
@@ -889,4 +885,14 @@ export function autorizarEdicionPlantilla(o: {
   if (!puede(o.rol, "plantilla.editar_materia")) return false;
   if (o.rol === "maestro") return o.esDuenoActivo;
   return true;
+}
+
+/**
+ * ¿El que LEE esta vista le toca el botón «Editar diseño»? La respuesta de cada
+ * vista lo viaja (`puedeEditarPlantilla`); aquí vive el nombre de la capacidad,
+ * en un solo sitio (decisión 14). El editor decide el ALCANCE al abrirse; el
+ * botón solo dice «puedes editar plantillas».
+ */
+export function puedeEditarPlantilla(rol: PortalRole | null): boolean {
+  return puede(rol, "plantilla.editar");
 }
