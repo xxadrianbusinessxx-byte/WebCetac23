@@ -654,3 +654,93 @@ export const esquemaEtiquetasMedicasAlumno = v.object(
   },
   "Faltan datos del seguimiento médico.",
 );
+
+// PROMPT AG (2026-12-11) — plantillas de vista: boleta, registro, calificaciones
+// y asistencia. Aquí solo la FORMA de la entrada (vista, alcance, materia, base);
+// el `contenido` entra tal cual y lo valida `validarPlantilla` en el servidor —
+// el módulo que manda es `lib/escolar/plantilla/plantilla-vista-puro.ts`, y este
+// archivo no lo importa para seguir cargando sin compilar (PROMPT H).
+const MSJ_PLANTILLA = "Los datos de la plantilla no son válidos.";
+const VISTAS_PLANTILLA = ["boleta", "registro", "calificaciones", "asistencia"] as const;
+const ALCANCES_PLANTILLA = ["plantel", "materia"] as const;
+const uuidMateriaPlantilla = v.optional(
+  v.pipe(
+    v.custom<unknown>((x) => typeof x === "string", "La materia no es válida."),
+    v.transform((x) => (x as string).trim()),
+    v.maxLength(64, "La materia no es válida."),
+  ),
+);
+/** El `actualizado_en` que devolvió la base, o `null` si no había borrador. */
+const basePlantilla = v.union(
+  [
+    v.null(),
+    v.pipe(
+      v.custom<unknown>((x) => typeof x === "string", MSJ_PLANTILLA),
+      v.transform((x) => (x as string).trim()),
+      v.maxLength(40, MSJ_PLANTILLA),
+    ),
+  ],
+  MSJ_PLANTILLA,
+);
+
+export const esquemaAbrirEditorPlantilla = v.object(
+  {
+    vista: v.picklist(VISTAS_PLANTILLA, MSJ_PLANTILLA),
+    alcance: v.picklist(ALCANCES_PLANTILLA, MSJ_PLANTILLA),
+    grupoMateriaId: uuidMateriaPlantilla,
+  },
+  MSJ_PLANTILLA,
+);
+
+export const esquemaGuardarBorradorPlantilla = v.object(
+  {
+    vista: v.picklist(VISTAS_PLANTILLA, MSJ_PLANTILLA),
+    alcance: v.picklist(ALCANCES_PLANTILLA, MSJ_PLANTILLA),
+    grupoMateriaId: uuidMateriaPlantilla,
+    base: basePlantilla,
+    contenido: v.any(),
+  },
+  MSJ_PLANTILLA,
+);
+
+export const esquemaPublicarPlantilla = v.object(
+  {
+    vista: v.picklist(VISTAS_PLANTILLA, MSJ_PLANTILLA),
+    alcance: v.picklist(ALCANCES_PLANTILLA, MSJ_PLANTILLA),
+    grupoMateriaId: uuidMateriaPlantilla,
+    base: basePlantilla,
+    /** Publicar con cambios sin guardar ES guardar; vacío publica el borrador tal cual. */
+    contenido: v.optional(v.any(), null),
+  },
+  MSJ_PLANTILLA,
+);
+
+export const esquemaDescartarBorradorPlantilla = v.object(
+  {
+    vista: v.picklist(VISTAS_PLANTILLA, MSJ_PLANTILLA),
+    alcance: v.picklist(ALCANCES_PLANTILLA, MSJ_PLANTILLA),
+    grupoMateriaId: uuidMateriaPlantilla,
+    base: basePlantilla,
+  },
+  MSJ_PLANTILLA,
+);
+
+export const esquemaRestablecerPlantilla = v.object(
+  {
+    vista: v.picklist(VISTAS_PLANTILLA, MSJ_PLANTILLA),
+    alcance: v.picklist(ALCANCES_PLANTILLA, MSJ_PLANTILLA),
+    grupoMateriaId: uuidMateriaPlantilla,
+  },
+  MSJ_PLANTILLA,
+);
+
+export const esquemaCopiarPlantillaAMaterias = v.object(
+  {
+    origenGrupoMateriaId: texto(MSJ_PLANTILLA, 64),
+    destinos: v.pipe(
+      v.array(texto(MSJ_PLANTILLA, 64)),
+      v.maxLength(30, "Son demasiadas materias para copiar."),
+    ),
+  },
+  MSJ_PLANTILLA,
+);

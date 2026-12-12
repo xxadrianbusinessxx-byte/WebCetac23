@@ -98,8 +98,9 @@ export async function listarMisMaterias(
   return { ok: true, materias };
 }
 
-/** Dueño activo de una materia (o null). */
-async function duenoActivo(supabase: SupabaseClient, grupoMateriaId: string): Promise<{ id: string; profesorId: number | null } | null> {
+/** Dueño activo de una materia (o null). PROMPT AG: también la usan las actions
+ *  de plantillas de vista para autorizar al maestro dueño. */
+export async function duenoActivo(supabase: SupabaseClient, grupoMateriaId: string): Promise<{ id: string; profesorId: number | null } | null> {
   const { data } = await supabase
     .from(TABLA_ASIGNACIONES_PROFESOR)
     .select("id, profesor_id")

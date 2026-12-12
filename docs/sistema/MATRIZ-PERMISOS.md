@@ -210,7 +210,7 @@ Leyenda de celdas — **esta notación es normativa**, la matriz implementada se
 ## 5. Inventario completo
 
 <!-- INVENTARIO:INICIO -->
-Generado por `npm run gen:matriz` — **no editar a mano**. 241 Server Actions.
+Generado por `npm run gen:matriz` — **no editar a mano**. 248 Server Actions.
 
 ### `actividades.ts`
 
@@ -551,6 +551,18 @@ Generado por `npm run gen:matriz` — **no editar a mano**. 241 Server Actions.
 |---|---|---|
 | `actionPaqueteDelDia` | exigir: asistencia.pase_qr | `asistencia.pase_qr` |
 | `actionSubirPaseLista` | exigir: asistencia.pase_qr | `asistencia.pase_qr` |
+
+### `plantilla-vista.ts`
+
+| Action | Guardia hoy | Capacidad |
+|---|---|---|
+| `actionAbrirEditorPlantilla` | exigir: plantilla.editar_materia | `plantilla.editar_materia` |
+| `actionGuardarBorradorPlantilla` | exigir: plantilla.editar_materia | `plantilla.editar_materia` |
+| `actionPublicarPlantilla` | exigir: plantilla.editar_materia | `plantilla.editar_materia` |
+| `actionDescartarBorradorPlantilla` | exigir: plantilla.editar_materia | `plantilla.editar_materia` |
+| `actionRestablecerPlantilla` | exigir: plantilla.editar_materia | `plantilla.editar_materia` |
+| `actionCopiarPlantillaAMaterias` | exigir: plantilla.editar_materia | `plantilla.editar_materia` |
+| `actionPlantillasDeMisMaterias` | exigir: plantilla.editar_materia | `plantilla.editar_materia` |
 
 ### `portada.ts`
 

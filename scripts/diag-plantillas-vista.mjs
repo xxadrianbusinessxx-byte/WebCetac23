@@ -8,14 +8,16 @@
 //     publicada (la UNIQUE lo impide; si sale algo, la UNIQUE no está aplicada);
 //   - el contenido más grande, en bytes (la app topa en 32 KB y la base en 64 KB);
 //   - materias con dueño activo en `asignaciones_profesor`: son las que un profesor
-//     puede diseñar.
-// La Parte B le suma cuántas plantillas guardadas NO validan con el puro.
+//     puede diseñar;
+//   - cuántas plantillas guardadas NO validan con el puro (Parte B): una que no
+//     valida se salta al leer (la vista no se rompe), pero aquí se ven.
 //
 // Solo GET por REST. Imprime CONTEOS: ni nombres, ni ids, ni el contenido.
 // Lee .env.local igual que scripts/diag-boletas.mjs.
 // Uso: node scripts/diag-plantillas-vista.mjs
 import fs from "node:fs";
 import path from "node:path";
+import { validarPlantilla } from "../lib/escolar/plantilla/plantilla-vista-puro.ts";
 
 const root = path.join(import.meta.dirname, "..");
 const raw = fs.readFileSync(path.join(root, ".env.local"), "utf8");
@@ -68,12 +70,14 @@ async function main() {
     }
     const materias = new Set(filas.filter((f) => f.alcance === "materia").map((f) => f.grupo_materia_id)).size;
     const repetidas = [...porClave.values()].filter((n) => n > 1).length;
+    const noValidan = filas.filter((f) => !validarPlantilla(f.vista, f.contenido).ok).length;
 
     console.log(`filas                             ${filas.length}`);
     for (const [k, n] of [...conteo.entries()].sort()) console.log(`  ${k.padEnd(32)}${n}`);
     console.log(`materias con plantilla propia     ${materias}`);
     console.log(`claves con 2+ del mismo estado    ${repetidas} (debe ser 0)`);
     console.log(`contenido más grande              ${mayor} bytes`);
+    console.log(`plantillas que NO validan         ${noValidan} (debe ser 0)`);
   }
   console.log(`materias con dueño activo         ${materiasConDueno}`);
 }

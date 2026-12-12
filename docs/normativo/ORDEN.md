@@ -59,6 +59,7 @@ la misma unidad que usan `docs/sistema/MAPA-DEL-SISTEMA.md` y este documento.
 | `catalogo/` | catalogo-academico, carga-academica, inscripciones-borrador, grupos, asignaciones, profesores, roster-validacion |
 | `tutores/` | tutores, tutores-types |
 | `administracion/` | reportes, citas, constancias y buzón (`administracion`), agenda de citas y constancia (+`-puro`), flujos-puro, hora-plantel-puro |
+| `plantilla/` | (PROMPT AG) el diseño de las cuatro vistas —boleta, registro, calificaciones y asistencia—: `plantilla-vista-puro` (forma, catálogo cerrado de bloques, validación, precedencia, interpolación, estilos), `plantillas-predeterminadas-puro` (lo que se ve hoy + datos de ejemplo), `editor-plantilla-puro` (reductor del editor) y `plantilla-vista` (I/O con la tabla `plantillas_vista`) |
 | `portada/` | la portada pública administrable: portada (+`-puro`) |
 | (raíz) | transversales: `tables`, `types`, `nombres`, `fechas`, `csv`, `buscar-en-filas`, `matriz-hoja`, `exportar-xlsx`, `excel-a-registros`, `openapi`, `comentarios`, `documentos`, `documentos-permisos-puro`, `mensajes-internos` |
 
