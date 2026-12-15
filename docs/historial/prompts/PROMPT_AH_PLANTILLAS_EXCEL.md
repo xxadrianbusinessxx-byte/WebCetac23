@@ -395,3 +395,7 @@ CONTRATO (obligatorio):
 4. **Solo `.xlsx`.** `.xls` y `.csv` se siguen importando como hoy, pero no se publican como
    Excel visible, porque no traen formato.
 5. **El libro de SISEMS no tiene plantilla para bajar**: Dirección lo trae hecho.
+
+---
+
+**Ejecutado el 2026-12-15** por Claude (A `342c7d8`, B `98f5614`, C `f499652`, D `9ef8ef0`). Informe: `docs/historial/informes/INFORME-PROMPT-AH-PLANTILLAS-EXCEL.md`.
