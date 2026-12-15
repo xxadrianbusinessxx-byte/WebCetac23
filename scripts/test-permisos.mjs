@@ -355,6 +355,26 @@ ok(!puede("servicio_escolar", "asistencia.pase_qr"), "servicio_escolar sube por 
 ok(!puede("directivo", "asistencia.pase_qr"), "el directivo sube por Excel, no con la app");
 ok(mismos("materia.tomar_propia", ["maestro"]), "tomar o soltar materia propia: solo el maestro");
 ok(puede("tecnico", "asignacion.editar") && !puede("maestro", "asignacion.editar"), "quitarle la materia a otro sigue siendo del técnico");
+
+seccion("Plantillas Excel (2026-12-15, PROMPT AH)");
+ok(
+  mismos("plantilla.editar", ["administracion", "directivo"]),
+  "la plantilla de la escuela (y la de cualquier materia): solo directivo y administración",
+);
+ok(
+  mismos("plantilla.editar_materia", ["maestro", "administracion", "directivo"]),
+  "la plantilla de una materia: maestro, administración y directivo",
+);
+ok(
+  puede("maestro", "plantilla.editar_materia") && !puede("maestro", "plantilla.editar"),
+  "el maestro solo la de sus materias, nunca la de toda la escuela",
+);
+for (const rol of ["alumno", "tutor", "tecnico", "servicio_escolar"]) {
+  ok(
+    !puede(rol, "plantilla.editar") && !puede(rol, "plantilla.editar_materia"),
+    `${rol} no edita ninguna plantilla`,
+  );
+}
 ok(
   mismos("alumno.marcar_fuera_escuela", ["maestro", "administracion", "directivo"]),
   "marcar fuera de escuela: maestro, administración y directivo",

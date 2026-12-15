@@ -58,6 +58,13 @@ export const TABLA_ALUMNO_CREDENCIALES = "alumno_credenciales";
 export const TABLA_ASISTENCIA_BLOQUES = "asistencia_bloques";
 /** Alumno inscrito del que no se sabe si regresará: no se le escribe asistencia. */
 export const TABLA_ALUMNO_FUERA_DE_ESCUELA = "alumno_fuera_de_escuela";
+/** Plantillas Excel (PROMPT AH, 2026-12-15): la plantilla .xlsx de calificaciones
+ *  y asistencia, de la escuela o de una materia (borrador y publicada). Ver
+ *  supabase/crear-plantillas-excel.sql. */
+export const TABLA_PLANTILLAS_VISTA = "plantillas_vista";
+/** Excel publicados (PROMPT AH): el último .xlsx con datos de cada clave; es
+ *  PRESENTACIÓN, los datos siguen en sus tablas. */
+export const TABLA_EXCELS_VISTA = "excels_vista";
 /** El profesor pide al técnico corregir el dueño de una materia. */
 export const TABLA_ASIGNACION_SOLICITUDES = "asignacion_solicitudes";
 export const TABLA_MATERIAS = "materias";

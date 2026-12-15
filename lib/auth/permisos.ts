@@ -192,6 +192,10 @@ const MATRIZ_HOY: Record<PortalRole, ReadonlySet<Capacidad>> = {
     "asistencia.pase_qr",
     "materia.tomar_propia",
     "alumno.marcar_fuera_escuela",
+    // 2026-12-15 (PROMPT AH): la plantilla Excel de SUS materias. Que sea el
+    // dueño activo lo comprueba `autorizarPlantillaExcel` en cada action, no la
+    // matriz. No tiene `plantilla.editar` (la de la escuela).
+    "plantilla.editar_materia",
   ]),
 
   directivo: new Set<Capacidad>([
@@ -227,6 +231,10 @@ const MATRIZ_HOY: Record<PortalRole, ReadonlySet<Capacidad>> = {
     "boleta.activar",
     // PROMPT AD (2026-11-26): el registro por parcial lo sube dirección. Solo él.
     "registro_parciales.cargar",
+    // PROMPT AH (2026-12-15): las plantillas Excel de la escuela y de cualquier
+    // materia. Lo mismo que Administración escolar.
+    "plantilla.editar",
+    "plantilla.editar_materia",
     // Fase 0 (Océano): lectura de ciclos. Sin ella
     // actionListarCiclosEscolares rechazaba al directivo.
     "ciclo.ver",
@@ -332,6 +340,11 @@ const MATRIZ_HOY: Record<PortalRole, ReadonlySet<Capacidad>> = {
     "alumno.marcar_fuera_escuela",
     "alumno.quitar_fuera_escuela",
     "credencial.gestionar",
+    // 2026-12-15 (PROMPT AH, decisión del responsable del PROMPT AG): las
+    // plantillas Excel, como el directivo. No es contenido académico: la
+    // plantilla no toca una sola nota.
+    "plantilla.editar",
+    "plantilla.editar_materia",
   ]),
 
   /**

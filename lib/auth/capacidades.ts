@@ -82,6 +82,16 @@ export const CAPACIDADES = [
   // una hoja por grupo. ACTIVARLO para la familia es `boleta.activar`, con
   // documento «registro_parciales»; VERLO, `calificacion.ver` con su alcance.
   "registro_parciales.cargar",
+  // 2026-12-15 (PROMPT AH): las PLANTILLAS EXCEL de calificaciones y asistencia
+  // (el .xlsx que se baja con el roster y que, subido con datos, ve el alumno
+  // tal cual). No tocan datos. Son dos porque el alcance cambia quién puede:
+  //   · `plantilla.editar`: la de la escuela y la de CUALQUIER materia.
+  //     Directivo y Administración escolar.
+  //   · `plantilla.editar_materia`: la de una materia. La tiene también el
+  //     maestro, pero a él se le exige además ser el dueño activo, y eso no lo
+  //     dice la matriz: lo decide `autorizarPlantillaExcel` (hoja-excel-puro.ts).
+  "plantilla.editar",
+  "plantilla.editar_materia",
   // Carga académica
   "carga_academica.aplicar",
   // Ciclo

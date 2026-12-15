@@ -548,6 +548,17 @@
       "doc": "docs/historial/informes/INFORME-SELECTOR-DE-ARCHIVO.md",
       "revisado": "2026-11-17",
       "estado": "abierto"
+    },
+    {
+      "id": "plantillas-excel-sesion",
+      "titulo": "Plantillas Excel: probar con sesión (bajar, subir, publicar y ver la fila del alumno)",
+      "detalle": "PROMPT AH (2026-12-15). El SQL crear-plantillas-excel.sql YA ESTÁ APLICADO (Claude con apply_migration, a pedido del responsable): plantillas_vista admite alcance materia en calificaciones y asistencia; excels_vista (una fila por clave) y la RPC publicar_excel_vista probadas en una transacción deshecha; bucket privado excels-vista. Falta todo lo que pide sesión: como directivo subir y publicar la plantilla de calificaciones de la escuela; como profesor dueño bajar la de su materia, subirla con datos y ver que el alumno ve SOLO su fila con el formato; subir el libro de SISEMS y ver la boleta del alumno en Excel con la boleta activada; y que alumno y tutor no reciben filas ajenas.",
+      "riesgo": "medio",
+      "quien": "persona — sesiones de directivo, profesor dueño, alumno y tutor",
+      "verificar": "node scripts/diag-plantillas-excel.mjs",
+      "doc": "docs/historial/prompts/PROMPT_AH_PLANTILLAS_EXCEL.md",
+      "revisado": "2026-12-15",
+      "estado": "abierto"
     }
   ]
 }
