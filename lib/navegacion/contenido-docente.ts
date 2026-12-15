@@ -28,6 +28,7 @@
 export type PiezaDocente =
   | "materia-avance"
   | "materia-asistencia"
+  | "materia-plantilla"
   | "asistencia-alumnos"
   | "calendario-escolar"
   | "mensajes-internos"
@@ -39,6 +40,9 @@ const HUECOS: Readonly<Record<string, PiezaDocente>> = {
   // apartados aparecen al seleccionar una materia.
   "materias/calificaciones": "materia-avance",
   "materias/asistencia": "materia-asistencia",
+  // PROMPT AG (decisión 9): la pieza del profesor para diseñar la plantilla de
+  // calificaciones de SUS materias (borrador, publicar, copiar entre materias).
+  "materias/plantilla": "materia-plantilla",
   // Recursos de la materia: el MISMO panel de documentos, acotado por
   // `materia_interna`. No es un repositorio aparte.
   "materias/recursos": "materia-recursos",

@@ -206,6 +206,9 @@ const MATERIAS_DOCENTE: Pestana = {
   apartados: [
     act("calificaciones", "Calificaciones", ["Avance", "Configuración de columnas"]),
     act("asistencia", "Asistencia", ["Descargar plantilla", "Previsualizar cambios"]),
+    // PROMPT AG (decisión 9): el profesor diseña la plantilla de calificaciones
+    // de sus materias; directivo y Administración también entran (con plantilla.editar_materia).
+    act("plantilla", "Plantilla del alumno"),
     // ENCENDIDO (2026-09-17). No hizo falta un sistema nuevo: «Recursos» es
     // literalmente Documentos con otro ámbito —archivos, en carpetas, con
     // permisos— así que se reusa con una columna `materia_interna` en CARPETAS

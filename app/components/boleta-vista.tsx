@@ -26,6 +26,7 @@ import { actionBoletaAlumno } from "@/app/actions/boletas";
 import { actionRegistroAlumno } from "@/app/actions/registro-parciales";
 import { VisorConZoom } from "@/app/components/ui/visor-con-zoom";
 import { HojaConPlantilla } from "@/app/components/plantilla-vista/render-hoja";
+import { BotonEditarPlantilla } from "@/app/components/plantilla-vista/boton-editar-plantilla";
 import type { VistaBoleta } from "@/lib/escolar/administracion/boleta";
 import type { BoletaArmada } from "@/lib/escolar/administracion/boleta-puro";
 import type { VistaRegistro } from "@/lib/escolar/administracion/registro-parciales";
@@ -87,6 +88,13 @@ export function RegistroParcialesAlumno({ curp }: { curp: string }) {
             ? `Activado para este alumno, hasta ${vista.hastaActivado}.`
             : "No está activado para este alumno: ni el alumno ni su tutor lo ven todavía."}
         </p>
+      )}
+      {vista.puedeEditarPlantilla && (
+        <BotonEditarPlantilla
+          vista="registro"
+          alcance="plantel"
+          datos={vista.registro}
+        />
       )}
       <div className="boleta-solo-pantalla">
         <VisorConZoom etiqueta="el registro de calificaciones">
@@ -151,6 +159,13 @@ export function BoletaAlumnoPanel({ curp }: { curp: string }) {
               : "No está activada para este alumno: ni el alumno ni su tutor la ven todavía."}
           </span>
         </div>
+      )}
+      {vista.puedeEditarPlantilla && (
+        <BotonEditarPlantilla
+          vista="boleta"
+          alcance="plantel"
+          datos={vista.boleta}
+        />
       )}
       <div className="boleta-solo-pantalla">
         <VisorConZoom etiqueta="la boleta">

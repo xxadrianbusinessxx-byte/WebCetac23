@@ -44,6 +44,7 @@ import { ActividadesPanel } from "@/app/components/actividades-panel";
 import { BoletaAlumnoPanel } from "@/app/components/boleta-vista";
 import { PanelConPlantilla } from "@/app/components/plantilla-vista/render-panel";
 import { dibujarBloqueCalificaciones } from "@/app/components/plantilla-vista/bloques-calificaciones";
+import { BotonEditarPlantilla } from "@/app/components/plantilla-vista/boton-editar-plantilla";
 import {
   plantillaPredeterminada,
 } from "@/lib/escolar/plantilla/plantilla-vista-puro";
@@ -474,6 +475,21 @@ export function ContenidoAlumnoOceano({
       resultado.length > 0 ||
       notas?.promedioActividades != null;
 
+    // La pieza que dibuja la plantilla, con los datos reales de esta materia;
+    // el mismo objeto alimenta la vista previa del editor (decisión 10).
+    const piezaDatos = {
+      materia: materiaActual.nombreVisible ?? materiaActual.nombre,
+      grado: materiaActual.grado,
+      grupo: materiaActual.grupo,
+      promedio: notas?.promedio ?? null,
+      final: notas?.final ?? null,
+      promedioActividades: notas?.promedioActividades ?? null,
+      actividades,
+      parciales,
+      resultado,
+      hayNotas,
+    };
+
     return (
       <div className="flex flex-col gap-4 lg:flex-row">
         <ul className="flex flex-col gap-1.5 lg:w-80 lg:shrink-0">
@@ -512,25 +528,26 @@ export function ContenidoAlumnoOceano({
               Cargando calificaciones…
             </p>
           ) : (
-            // PROMPT AG (decisión 14): el detalle lo dibuja la plantilla que
-            // viaja en la respuesta (o la predeterminada, que se ve igual).
-            <PanelConPlantilla
-              plantilla={notasCargadas.vista?.plantilla ?? plantillaPredeterminada("calificaciones")}
-              dibujar={(bloque) =>
-                dibujarBloqueCalificaciones(bloque, {
-                  materia: materiaActual.nombreVisible ?? materiaActual.nombre,
-                  grado: materiaActual.grado,
-                  grupo: materiaActual.grupo,
-                  promedio: notas?.promedio ?? null,
-                  final: notas?.final ?? null,
-                  promedioActividades: notas?.promedioActividades ?? null,
-                  actividades,
-                  parciales,
-                  resultado,
-                  hayNotas,
-                })
-              }
-            />
+            <>
+              {notasCargadas.vista?.puedeEditarPlantilla && (
+                <div className="mb-3 flex justify-end">
+                  <BotonEditarPlantilla
+                    vista="calificaciones"
+                    alcance="materia"
+                    grupoMateriaId={materiaActual.grupoMateriaId}
+                    etiquetaMateria={`${piezaDatos.materia} · ${piezaDatos.grado} · Grupo ${piezaDatos.grupo}`}
+                    elegirAlcance
+                    dibujarVistaPrevia={(bloque) => dibujarBloqueCalificaciones(bloque, piezaDatos)}
+                  />
+                </div>
+              )}
+              {/* PROMPT AG (decisión 14): el detalle lo dibuja la plantilla que
+                  viaja en la respuesta (o la predeterminada, que se ve igual). */}
+              <PanelConPlantilla
+                plantilla={notasCargadas.vista?.plantilla ?? plantillaPredeterminada("calificaciones")}
+                dibujar={(bloque) => dibujarBloqueCalificaciones(bloque, piezaDatos)}
+              />
+            </>
           )}
         </div>
       </div>

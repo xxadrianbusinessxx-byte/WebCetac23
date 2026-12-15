@@ -24,6 +24,7 @@ import { PanelConPlantilla } from "@/app/components/plantilla-vista/render-panel
 import {
   dibujarBloqueAsistencia,
 } from "@/app/components/plantilla-vista/bloques-asistencia";
+import { BotonEditarPlantilla } from "@/app/components/plantilla-vista/boton-editar-plantilla";
 import { plantillaPredeterminada } from "@/lib/escolar/plantilla/plantilla-vista-puro";
 import type { PlantillaVista } from "@/lib/escolar/plantilla/plantilla-vista-puro";
 
@@ -331,6 +332,24 @@ export function CalendarioAsistenciaAlumno({
     }
   }
 
+  // Lo que la plantilla dibuja con los datos de este alumno. La vista previa
+  // del editor lo recibe tal cual, sin acciones (no justifica ni anula).
+  const datosDibujo = {
+    nombreAlumno,
+    resumen,
+    resumenPorParcial: datos?.resumenPorParcial ?? [],
+    conflictos: datos?.conflictosParcial ?? [],
+    diasSinParcial: datos?.diasSinParcial ?? [],
+    mesVisible,
+    celdasMes,
+    diasPorFecha,
+    seleccionado,
+    hoyISO: fechaISO(hoy),
+    onSeleccionarFecha: () => {},
+    cambiarMes: () => {},
+    extrasDetalle: null,
+  };
+
   return (
     <div className="flex flex-col gap-4">
       <PanelTab className="mx-auto w-fit">Asistencia</PanelTab>
@@ -339,6 +358,16 @@ export function CalendarioAsistenciaAlumno({
         <p className="text-center text-xs font-extrabold uppercase tracking-wide text-[var(--oc-text)]">
           {nombreAlumno}
         </p>
+      )}
+
+      {datos?.puedeEditarPlantilla && (
+        <div className="flex justify-end">
+          <BotonEditarPlantilla
+            vista="asistencia"
+            alcance="plantel"
+            dibujarVistaPrevia={(bloque) => dibujarBloqueAsistencia(bloque, datosDibujo)}
+          />
+        </div>
       )}
 
       {datos?.cicloNombre && (
@@ -377,16 +406,7 @@ export function CalendarioAsistenciaAlumno({
           plantilla={datos?.plantilla ?? plantillaPredeterminada("asistencia")}
           dibujar={(bloque) =>
             dibujarBloqueAsistencia(bloque, {
-              nombreAlumno,
-              resumen,
-              resumenPorParcial: datos?.resumenPorParcial ?? [],
-              conflictos: datos?.conflictosParcial ?? [],
-              diasSinParcial: datos?.diasSinParcial ?? [],
-              mesVisible,
-              celdasMes,
-              diasPorFecha,
-              seleccionado,
-              hoyISO: fechaISO(hoy),
+              ...datosDibujo,
               onSeleccionarFecha: (fecha) => {
                 setSeleccionado(fecha);
                 setMensajeJustificacion(null);

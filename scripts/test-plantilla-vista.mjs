@@ -344,6 +344,9 @@ ok("los bloques son copia, no la predeterminada", ed.plantilla.bloques !== P.pla
 const titulo = () => ed.plantilla.bloques.find((b) => b.id === "titulo-boleta");
 ed = E.reducirEditor(ed, { tipo: "mover", id: "titulo-boleta", x: 12.7, y: 4 });
 eq(titulo().caja.x, 13, "mover encaja en la rejilla de 1 %");
+ed = E.reducirEditor(ed, { tipo: "guardado", plantilla: clone(ed.plantilla) });
+ok("guardado: la base pasa a ser la plantilla, sin cambios", !E.hayCambios(ed));
+ok("guardado: conserva el historial de deshacer", ed.historial.length === 1);
 ed = E.reducirEditor(ed, { tipo: "mover", id: "titulo-boleta", x: 150, y: 4 });
 eq(titulo().caja.x, 98, "mover no saca el bloque de la hoja (recorta al borde)");
 ed = E.reducirEditor(ed, { tipo: "redimensionar", id: "titulo-boleta", caja: { x: 10.4, y: 20.6, ancho: 1, alto: 200 } });

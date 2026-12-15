@@ -45,6 +45,9 @@ export type EstadoEditor = {
 
 export type AccionEditor =
   | { tipo: "cargar"; plantilla: PlantillaVista }
+  /** El servidor aceptó el borrador: la base pasa a ser esta plantilla y
+   *  «Cambios sin guardar» se apaga SIN perder el historial de deshacer. */
+  | { tipo: "guardado"; plantilla: PlantillaVista }
   | { tipo: "seleccionar"; id: string | null }
   /** Solo hoja: la esquina superior izquierda nueva, ya en porcentaje. */
   | { tipo: "mover"; id: string; x: number; y: number }
@@ -123,6 +126,10 @@ export function reducirEditor(estado: EstadoEditor, accion: AccionEditor): Estad
         futuro: [],
         aviso: null,
       };
+
+    case "guardado":
+      // Sin paso de historial: guardar no es un cambio que se pueda deshacer.
+      return { ...estado, base: copiar(accion.plantilla), aviso: null };
 
     case "seleccionar":
       return { ...estado, seleccion: accion.id };

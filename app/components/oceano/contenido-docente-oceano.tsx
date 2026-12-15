@@ -30,6 +30,7 @@ import {
 } from "@/app/components/materia-mapeo-columnas";
 import { MateriaSelector } from "@/app/components/materia-selector";
 import { MateriaTablaVistaPanel } from "@/app/components/materia-tabla-vista";
+import { PlantillasMateriasPanel } from "@/app/components/plantillas-materias-panel";
 import { SelectorArchivo } from "@/app/components/ui/selector-archivo";
 import { esModoConfiguracion, type PiezaDocente } from "@/lib/navegacion/contenido-docente";
 import type { MateriaConNombreVisible } from "@/lib/escolar/materia/nombres-visibles";
@@ -129,6 +130,13 @@ export function ContenidoDocenteOceano({
 
   if (pieza === "materia-asistencia") {
     return <AsistenciasPanel nombreProfesor={datos.nombreProfesor} />;
+  }
+
+  // PROMPT AG (decisión 9): el profesor diseña la plantilla de calificaciones
+  // de sus materias. Autocontenido: pide su lista al servidor y no usa el
+  // selector de materia (el editor lleva su propia materia por fila).
+  if (pieza === "materia-plantilla") {
+    return <PlantillasMateriasPanel />;
   }
 
   if (pieza === "materia-recursos") {
