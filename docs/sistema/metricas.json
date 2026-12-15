@@ -1,0 +1,89 @@
+{
+ "_comentario": [
+  "Fuente única de las métricas de rendimiento y sus umbrales (PROMPT AJ). La lee",
+  "scripts/verificar-metricas.mjs, que compara la medición más reciente de cada una",
+  "(docs/sistema/mediciones/) con su umbral, y la usa scripts/gen-medicion.mjs para",
+  "convertir la salida de un instrumento en medición. NINGÚN script escribe este archivo.",
+  "",
+  "Instrumento: tipo (perfil | carga) · comando (se copia a cada medición) · exige",
+  "(igualdad con la salida: si no, no es comparable) · niveles (carga: escalones previstos).",
+  "Métrica: id · titulo · unidad · peor_si (sube | baja) · tipo (dura | trinquete) ·",
+  "umbral (null = sin meta todavía) · instrumento · calculo (suma_viajes | capacidad |",
+  "pct_sesiones_completas) · escenarios (suma_viajes) · vigencia_commits (commits que",
+  "tocan lib/ o app/ desde que se guardó la medición antes de pedir otra) · referencia.",
+  "",
+  "Apretar un umbral cuando la métrica mejora es parte del trabajo. Aflojarlo lo decide",
+  "la persona y se dice en el informe del cambio, como los umbrales de test-orden.mjs."
+ ],
+ "instrumentos": {
+  "perfil": {
+   "tipo": "perfil",
+   "comando": "node scripts/fase11-perfil.mjs --sujetos=3 --runs=3 --solo=portada,login_alumno,entrada_alumno,login_tutor,entrada_tutor --sin-cloudinary --salida=<archivo fuera del repo>",
+   "exige": { "sujetos": 3, "runs": 3 }
+  },
+  "escalera": {
+   "tipo": "carga",
+   "comando": "node scripts/fase11-carga.mjs --confirmar-carga --usuarios=100,200,250,300,400,500,600,700,800 --rampa=30 --pausa=5000 --timeout=30000 --descanso=30 --salida=<archivo fuera del repo>",
+   "exige": { "procesos": 8, "rampa": 30, "pausa": 5000, "timeoutMs": 30000 },
+   "niveles": [100, 200, 250, 300, 400, 500, 600, 700, 800]
+  },
+  "rafaga": {
+   "tipo": "carga",
+   "comando": "node scripts/fase11-carga.mjs --confirmar-carga --usuarios=500 --rampa=10 --pausa=1000 --timeout=30000 --salida=<archivo fuera del repo>",
+   "exige": { "procesos": 8, "rampa": 10, "pausa": 1000, "timeoutMs": 30000 },
+   "niveles": [500]
+  }
+ },
+ "metricas": [
+  {
+   "id": "peticiones_sesion_alumno",
+   "titulo": "Peticiones a Supabase en una sesión de alumno (portada + login + entrada)",
+   "unidad": "peticiones",
+   "peor_si": "sube",
+   "tipo": "trinquete",
+   "umbral": 31,
+   "instrumento": "perfil",
+   "calculo": "suma_viajes",
+   "escenarios": ["portada", "login_alumno", "entrada_alumno"],
+   "vigencia_commits": 40,
+   "referencia": "~29 (INFORME-PROMPT-Z-CAPACIDAD-GRADUAL.md §3b; 55 en la FASE 11)"
+  },
+  {
+   "id": "peticiones_sesion_tutor",
+   "titulo": "Peticiones a Supabase en una sesión de tutor (portada + login + entrada)",
+   "unidad": "peticiones",
+   "peor_si": "sube",
+   "tipo": "trinquete",
+   "umbral": 23,
+   "instrumento": "perfil",
+   "calculo": "suma_viajes",
+   "escenarios": ["portada", "login_tutor", "entrada_tutor"],
+   "vigencia_commits": 40,
+   "referencia": "~21 (INFORME-PROMPT-Z-CAPACIDAD-GRADUAL.md §3b; 35 en la FASE 11)"
+  },
+  {
+   "id": "capacidad_realista_usuarios",
+   "titulo": "Mayor escalón de la escalera realista con 0 pasos fallidos (y los anteriores también)",
+   "unidad": "usuarios",
+   "peor_si": "baja",
+   "tipo": "trinquete",
+   "umbral": 800,
+   "instrumento": "escalera",
+   "calculo": "capacidad",
+   "vigencia_commits": 150,
+   "referencia": "800/800 con 0 pasos fallidos el 2026-10-25 (INFORME-PROMPT-Z-CAPACIDAD-GRADUAL.md §3c)"
+  },
+  {
+   "id": "rafaga_sesiones_completas_pct",
+   "titulo": "Sesiones completas en la ráfaga de 500 usuarios en 10 s",
+   "unidad": "%",
+   "peor_si": "baja",
+   "tipo": "dura",
+   "umbral": 100,
+   "instrumento": "rafaga",
+   "calculo": "pct_sesiones_completas",
+   "vigencia_commits": 150,
+   "referencia": "500/500 el 2026-10-25 (INFORME-PROMPT-Z-BIS-RAFAGA-LOGIN.md, resumen)"
+  }
+ ]
+}

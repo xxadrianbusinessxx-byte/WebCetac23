@@ -1,0 +1,41 @@
+{
+ "esquema": "medicion/1",
+ "instrumento": "perfil",
+ "fecha": "2026-12-15T20:18:29.886Z",
+ "comando": "node scripts/fase11-perfil.mjs --sujetos=3 --runs=3 --solo=portada,login_alumno,entrada_alumno,login_tutor,entrada_tutor --sin-cloudinary --salida=<archivo fuera del repo>",
+ "origen": {
+  "archivo": "perfil-aj-1.json",
+  "sha256": "66339482768c9889e2b8dd7f96a90f896e3eeaab3ec89d5cd6cf204f9f440fc7"
+ },
+ "parametros": {
+  "sujetos": 3,
+  "runs": 3,
+  "escenarios": [
+   "portada",
+   "login_alumno",
+   "entrada_alumno",
+   "login_tutor",
+   "entrada_tutor"
+  ]
+ },
+ "valores": {
+  "peticiones_sesion_alumno": 30.7,
+  "peticiones_sesion_tutor": 22.3
+ },
+ "detalle": {
+  "portada · leerPortadaPublica": 1.3,
+  "login · validarAccesoPortal (alumno)": 1,
+  "alumno · perfil (/oceano)": 2,
+  "alumno · calificaciones (lista)": 2,
+  "alumno · calificaciones (materia)": 5,
+  "alumno · boleta": 10.3,
+  "alumno · asistencia": 7,
+  "alumno · reportes": 1,
+  "alumno · justificantes": 1,
+  "login · validarAccesoPortal (tutor)": 1,
+  "tutor · alumnos vinculados": 2,
+  "tutor · perfil del hijo": 3,
+  "tutor · calificaciones (lista)": 3,
+  "tutor · boleta": 12
+ }
+}

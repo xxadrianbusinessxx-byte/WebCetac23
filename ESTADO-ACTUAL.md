@@ -125,7 +125,7 @@ scripts/  vivos · _peligrosos/ (no ejecutar) · _archivo/ (no re-ejecutar)
 docs/     normativo/ (obliga) · sistema/ (el presente) · historial/ (el pasado)
 ```
 
-Red de pruebas: **77 suites** y un workflow de CI que las corre junto a tipos, lint,
+Red de pruebas: **78 suites** y un workflow de CI que las corre junto a tipos, lint,
 permisos y build (`.github/workflows/verificacion.yml` es la lista viva).
 
 **Dos de ellas no prueban un módulo: `test-orden` (el repo) y `test-gen-contexto` (el índice y el generador).** `scripts/test-orden.mjs` es la
@@ -136,9 +136,9 @@ existe porque esas reglas eran prosa en un repo que tocan dos
 agentes de IA. Correrlo dice en qué estado está cada regla; el histórico de lo que
 cerró, en `MAPA-DEL-SISTEMA.md` §2b.
 
-Desde el 2026-09-19 el CI también vigila **la documentación**, no solo el código:
-`scripts/verificar-docs.mjs` falla si un documento del presente cita un archivo
-retirado o si la lectura de arranque pasa de su techo de tokens. Misma razón que
+El CI también vigila **la documentación** (desde el 2026-09-19, `scripts/verificar-docs.mjs`:
+rutas retiradas y techo de tokens del arranque) y **el rendimiento** (desde el 2026-12-15,
+`scripts/verificar-metricas.mjs` frente a `docs/sistema/metricas.json`). Misma razón que
 las otras dos verificaciones: una regla que nada comprueba se degrada sola.
 
 **Cómo se llegó hasta aquí → `docs/historial/BITACORA-2026-09.md`.**

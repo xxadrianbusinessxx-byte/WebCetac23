@@ -73,5 +73,11 @@ jobs:
       - name: Documentación sana (rutas vivas + techo de arranque)
         run: npm run verificar:docs
 
+      # PROMPT AJ: la última medición guardada de cada métrica frente a su umbral
+      # (docs/sistema/metricas.json). No mide: medir necesita credenciales y aquí
+      # no las hay. Lee el disco y git (la vigencia usa el clon completo de arriba).
+      - name: Rendimiento sin regresión (verificar:metricas)
+        run: npm run verificar:metricas
+
       - name: Build (9 rutas)
         run: npm run build

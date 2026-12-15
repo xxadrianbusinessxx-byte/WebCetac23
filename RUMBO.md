@@ -13,20 +13,20 @@
 
 <!-- GENERADO: no editar a mano, lo reescribe scripts/gen-rumbo.mjs -->
 Contexto, no alcance: nada de esto entra en tu tarea si el prompt no lo nombra.
-- **Rama y HEAD:** prompt-ah-plantillas-excel · 662216f
+- **Rama y HEAD:** prompt-aj-metricas-rendimiento · 02d6c82
 
 ## Qué cerró (últimos 10 commits)
 
+- 02d6c82 · Editor de Excel en la web (PROMPT AI): editar celdas como en Excel
+- 7e287e7 · Reintentar el despliegue de producción del PROMPT AH
+- b1e5119 · Plantillas Excel: cierre del PROMPT AH (informe, estado y pendiente)
+- 9ef8ef0 · Plantillas Excel, Parte D: bajar, subir y publicar
+- f499652 · Plantillas Excel, Parte C: la hoja del alumno en sus cuatro vistas
+- 98f5614 · Plantillas Excel, Parte B: lector, recorte, escritor, I/O y actions
+- 342c7d8 · Plantillas Excel, Parte A: esquema, bucket, capacidades y diagnóstico
 - 662216f · fix(portal-profesor): días de asistencia por materia y aviso del asisten…
 - 26a5a7d · App de pase de lista: pestaña Calificaciones con la misma subida de la w…
 - 21c2744 · Dirección también sube el seguimiento médico por Excel
-- ad26a49 · Administración sube el seguimiento médico de muchos alumnos por Excel
-- 5b6a323 · Pase de lista: botón desde el portal y guía para instalar o usar en la w…
-- ba036b9 · Merge pull request #5 from xxadrianbusinessxx-byte/prompt-ae-pase-lista
-- e2c32c0 · Pase de lista con QR, Parte E2: escáner multi-QR, cola sin red, justific…
-- 1a9a44b · Pase de lista con QR, Parte E1: app instalable acotada a /pase-lista
-- c4ce38f · Pase de lista con QR, Parte D: subida por bloque, conflicto con Excel y…
-- 5156065 · Pase de lista con QR, Parte C: mis materias, fuera de escuela y plazo pa…
 
 ## Lo que más pesa hoy
 

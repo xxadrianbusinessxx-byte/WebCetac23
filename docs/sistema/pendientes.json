@@ -570,6 +570,17 @@
       "doc": "docs/historial/informes/INFORME-PROMPT-AI-EDITOR-EXCEL.md",
       "revisado": "2026-12-15",
       "estado": "abierto"
+    },
+    {
+      "id": "medir-carga-en-mediciones",
+      "titulo": "Guardar como medición la escalera y la ráfaga (capacidad realista y ráfaga de 500)",
+      "detalle": "PROMPT AJ (2026-12-15). docs/sistema/metricas.json declara capacidad_realista_usuarios (trinquete, umbral 800) y rafaga_sesiones_completas_pct (dura, 100 %), con su comando exacto en «instrumentos», pero no tienen medición en docs/sistema/mediciones/: verificar-metricas las da en aviso «sin medición» y la última cifra conocida es la de los informes Z y Z-bis (2026-10-25). Medir es CARGA contra producción: solo la persona, con autorización y fuera de horario. Correr el comando de cada instrumento con --salida a un archivo fuera del repo y después node scripts/gen-medicion.mjs --instrumento=escalera|rafaga --desde=<archivo> --escribir. gen-medicion rechaza una carga con otros parámetros, con la máquina de carga saturada o que terminó antes de tiempo sin fallos.",
+      "riesgo": "medio",
+      "quien": "persona — corre fase11-carga.mjs (CARGA, no Cline)",
+      "verificar": "node scripts/verificar-metricas.mjs",
+      "doc": "docs/sistema/metricas.json",
+      "revisado": "2026-12-15",
+      "estado": "abierto"
     }
   ]
 }
