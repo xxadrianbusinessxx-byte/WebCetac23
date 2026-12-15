@@ -1,4 +1,4 @@
-import { normalizarAnchoFilas } from "./matriz-hoja.ts";
+import { filaDeEncabezado, normalizarAnchoFilas } from "./matriz-hoja.ts";
 import {
   columnasParaVista,
   listarColumnasTabla,
@@ -192,7 +192,10 @@ export function matrizATablaDeEntrada(matriz: string[][]): {
   encabezados: string[];
   filas: string[][];
 } {
-  const norm = normalizarAnchoFilas(matriz);
+  const todas = normalizarAnchoFilas(matriz);
+  // PROMPT AH: si una fila trae `CURP`, esa es el encabezado y lo de arriba
+  // (títulos de la plantilla) se ignora. Sin `CURP`, la fila 0 como siempre.
+  const norm = todas.slice(filaDeEncabezado(todas) ?? 0);
   if (norm.length === 0) return { encabezados: [], filas: [] };
   const [rawHead, ...rawDatos] = norm;
   return {

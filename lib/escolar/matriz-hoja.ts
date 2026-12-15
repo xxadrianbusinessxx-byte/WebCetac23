@@ -65,3 +65,34 @@ export function prepararMatrizMateriaParaGuardar(matriz: string[][]): {
     filas,
   };
 }
+
+/**
+ * PROMPT AH (2026-12-15) — la FILA DE ENCABEZADO de una hoja: la primera que
+ * tiene una celda cuyo texto, sin espacios ni acentos y en mayúsculas, es
+ * exactamente `CURP`. Así una plantilla puede llevar títulos, logos o el nombre
+ * de la escuela ENCIMA de los encabezados sin romper la lectura.
+ *
+ * `null` si ninguna fila trae `CURP`: quien llama conserva su regla de siempre
+ * (la fila 0 o la primera no vacía), así que con `CURP` en la primera fila el
+ * resultado es idéntico al de antes.
+ */
+export function filaDeEncabezado(matriz: readonly (readonly unknown[])[]): number | null {
+  for (let i = 0; i < matriz.length; i++) {
+    const fila = matriz[i] ?? [];
+    for (const celda of fila) {
+      if (esTextoCurp(celda)) return i;
+    }
+  }
+  return null;
+}
+
+/** ¿La celda dice `CURP`? Recortada, sin acentos y sin distinguir mayúsculas. */
+export function esTextoCurp(celda: unknown): boolean {
+  if (celda == null) return false;
+  const t = String(celda)
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .trim()
+    .toUpperCase();
+  return t === "CURP";
+}

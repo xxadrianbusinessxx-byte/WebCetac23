@@ -654,3 +654,36 @@ export const esquemaEtiquetasMedicasAlumno = v.object(
   },
   "Faltan datos del seguimiento médico.",
 );
+
+/* ── PROMPT AH (2026-12-15): plantillas Excel ───────────────────────────── */
+
+const MSJ_PLANTILLA = "Faltan datos de la plantilla.";
+/** El tope del bucket `excels-vista` y de `LIMITES_EXCEL.bytes`: 2 MB. */
+export const PLANTILLA_EXCEL_MAX_BYTES = 2 * 1024 * 1024;
+
+const clavePlantilla = {
+  vista: v.picklist(["calificaciones", "asistencia"], "Elige qué plantilla."),
+  alcance: v.picklist(["plantel", "materia"], "Elige si es la de la escuela o la de una materia."),
+  grupoMateriaId: textoOpcional("La materia no es válida.", 64),
+};
+
+export const esquemaClavePlantilla = v.object(clavePlantilla, MSJ_PLANTILLA);
+
+export const esquemaVistaPreviaPlantilla = v.object(
+  { ...clavePlantilla, estado: v.picklist(["borrador", "publicada"], "Elige qué versión ver.") },
+  MSJ_PLANTILLA,
+);
+
+export const esquemaSubirPlantilla = v.object(
+  {
+    ...clavePlantilla,
+    archivo: archivoConTope(MSJ.archivoExcel, PLANTILLA_EXCEL_MAX_BYTES, "El archivo pasa de 2 MB."),
+  },
+  MSJ_PLANTILLA,
+);
+
+/** El libro de SISEMS completo, para guardarlo como Excel publicado. */
+export const esquemaGuardarLibroExcel = v.object(
+  { archivo: archivoConTope(MSJ.archivoExcel, PLANTILLA_EXCEL_MAX_BYTES, "El archivo pasa de 2 MB.") },
+  MSJ.archivoExcel,
+);

@@ -14,6 +14,7 @@ import {
   actionSubirCalificacionesArchivo,
 } from "@/app/actions/calificaciones-normalizadas";
 import { archivoCsvAFilas } from "@/lib/escolar/csv";
+import { filaDeEncabezado } from "@/lib/escolar/matriz-hoja";
 import { identificarColumnaCalificacion } from "@/lib/escolar/materia/columnas-calificaciones";
 import { normalizarNombre } from "@/lib/escolar/nombres";
 import {
@@ -49,7 +50,10 @@ export function useMateriaMapeo() {
 
   const abrir = useCallback(async (archivo: File, idInterno: string) => {
     try {
-      const { filas } = await archivoCsvAFilas(archivo);
+      const { filas: todas } = await archivoCsvAFilas(archivo);
+      // PROMPT AH: la misma fila de encabezado que lee la subida en el
+      // servidor (`matrizATablaDeEntrada`): la que trae `CURP`, o la fila 0.
+      const filas = todas.slice(filaDeEncabezado(todas) ?? 0);
       const encabezados = (filas[0] ?? []).map((h, i) =>
         h?.trim() ? h.trim() : `Col ${i + 1}`,
       );

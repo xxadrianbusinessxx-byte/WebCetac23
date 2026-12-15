@@ -112,6 +112,15 @@ export type PlantillaAsistencia = {
   usaHorario: boolean;
   /** Aviso de la derivación (p. ej. sin asignación en el grupo). */
   aviso?: string | null;
+  /**
+   * PROMPT AH — lo que lleva la plantilla generada fuera de CURP y NOMBRE, para
+   * escribirlo igual en la plantilla Excel publicada (fila CLASES y MATERIA).
+   */
+  relleno?: {
+    clases: string[];
+    profesor: string;
+    materia: { nombre: string; grupoMateriaId: string };
+  };
 };
 
 export type ResumenAsistencia = {

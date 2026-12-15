@@ -19,19 +19,25 @@
  *   · Cada lector recibe su propia COPIA (`structuredClone`): nadie altera lo guardado.
  */
 
-export type EspacioCache = "ciclo" | "portada";
+export type EspacioCache = "ciclo" | "portada" | "excels";
 
 const TTL_MS: Record<EspacioCache, number> = {
   /** Ciclo operativo y parciales: se cambian al configurar el semestre. */
   ciclo: 20_000,
   /** Portada pública: la edita el directivo de vez en cuando. */
   portada: 60_000,
+  /**
+   * PROMPT AH: un Excel publicado YA LEÍDO, por el `sha256` de su contenido. Es la
+   * hoja de todo un grupo, nunca el recorte de un alumno (ese se hace en cada
+   * petición). Subir otro archivo cambia la clave: no hay nada que invalidar.
+   */
+  excels: 60_000,
 };
 
 const guardados = new Map<string, { valor: unknown; vence: number }>();
 const enCurso = new Map<string, Promise<unknown>>();
 /** Sube con cada invalidación del espacio: una lectura que empezó antes no guarda. */
-const generacion: Record<EspacioCache, number> = { ciclo: 0, portada: 0 };
+const generacion: Record<EspacioCache, number> = { ciclo: 0, portada: 0, excels: 0 };
 
 export async function conCacheReferencia<T>(
   espacio: EspacioCache,

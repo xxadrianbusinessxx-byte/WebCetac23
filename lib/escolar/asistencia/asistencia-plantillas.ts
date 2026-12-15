@@ -14,6 +14,7 @@ import {
 import {
   detectarColumnasFechaAsistencia,
 } from "../fechas.ts";
+import { filaDeEncabezado } from "../matriz-hoja.ts";
 import {
   normalizarCarreraCatalogo,
   normalizarGradoCatalogo,
@@ -310,6 +311,11 @@ export async function generarPlantillaAsistencia(
       nombreArchivo: `asistencias_${nombreBase || "grupo"}_${claveMateriaArchivo || "materia"}_${ctx.ciclo}${cargaCal.parcial ? `_parcial${cargaCal.parcial.numero}` : ""}.xlsx`,
       usaHorario: clases.usaHorario,
       aviso: clases.aviso,
+      relleno: {
+        clases: fechas.map((f) => String(clases.porFecha.get(f) ?? 0)),
+        profesor: ctx.profesorNombre,
+        materia: { nombre: resMateria.nombreVisible ?? "", grupoMateriaId: resMateria.grupoMateriaId },
+      },
     },
   };
 }
@@ -350,8 +356,13 @@ export async function analizarPlantillaAsistencia(
     return { ok: false, error: "El archivo estÃ¡ vacÃ­o o solo tiene encabezados." };
   }
 
-  const [rawHead, ...rawDatos] = noVacias;
-  const encabezados = rawHead!.map((h, i) =>
+  // PROMPT AH: la fila con `CURP` es el encabezado (lo de arriba son títulos de
+  // la plantilla); sin `CURP`, la primera no vacía como siempre.
+  const [rawHead, ...rawDatos] = noVacias.slice(filaDeEncabezado(noVacias) ?? 0);
+  if (!rawHead || rawDatos.length === 0) {
+    return { ok: false, error: "El archivo solo tiene encabezados." };
+  }
+  const encabezados = rawHead.map((h, i) =>
     (h == null ? "" : String(h)).trim() || `Col ${i + 1}`,
   );
 
