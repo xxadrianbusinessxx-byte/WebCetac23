@@ -28,8 +28,15 @@ import {
   type UltimasCargas,
   type VistaRegistro,
 } from "@/lib/escolar/administracion/registro-parciales";
-import { leerEntrada } from "@/lib/validacion/leer-form-data";
-import { esquemaHojaRegistro, esquemaLibroRegistro, esquemaRegistroAlumno } from "@/lib/validacion/esquemas-puro";
+import { leerEntrada, leerFormData } from "@/lib/validacion/leer-form-data";
+import {
+  esquemaGuardarLibroExcel,
+  esquemaHojaRegistro,
+  esquemaLibroRegistro,
+  esquemaRegistroAlumno,
+} from "@/lib/validacion/esquemas-puro";
+import { resolverOperativoConParciales } from "@/lib/escolar/ciclo/evaluaciones";
+import { publicarExcelTrasSubida } from "@/lib/escolar/excel-vista/excel-subidas";
 
 const SIN_PERMISO = "No tienes permiso para cargar el registro de calificaciones.";
 
@@ -66,6 +73,35 @@ export async function actionCargarHojaRegistro(entrada: unknown): Promise<Result
   } catch (err) {
     console.error("[registro-parciales] actionCargarHojaRegistro", err);
     return { ok: false, error: "No se pudo cargar la hoja. Inténtalo de nuevo." };
+  }
+}
+
+/**
+ * PROMPT AH: publica el libro COMPLETO como el Excel que ven los alumnos (cada
+ * uno, el encabezado de la hoja de su grupo y su fila). El panel lo ofrece solo
+ * cuando ya se cargaron todas las hojas cargables: los datos van primero.
+ */
+export async function actionPublicarLibroExcel(
+  formData: FormData,
+): Promise<{ ok: true; avisos: string[] } | { ok: false; error: string }> {
+  const g = await exigir("registro_parciales.cargar");
+  if (!g.ok || !g.sesion) return { ok: false, error: SIN_PERMISO };
+  const e = leerFormData(esquemaGuardarLibroExcel, formData);
+  if (!e.ok) return { ok: false, error: e.error };
+  try {
+    const supabase = await createClient();
+    const op = await resolverOperativoConParciales(supabase, { cache: true });
+    if (!op.ok) return { ok: false, error: op.error };
+    const avisos = await publicarExcelTrasSubida(
+      supabase,
+      { vista: "libro", periodoId: op.periodoId },
+      e.datos.archivo,
+      profesorDe(g.sesion.profesorId),
+    );
+    return { ok: true, avisos };
+  } catch (err) {
+    console.error("[registro-parciales] actionPublicarLibroExcel", err instanceof Error ? err.message : "error");
+    return { ok: false, error: "No se pudo publicar el libro. Inténtalo de nuevo." };
   }
 }
 

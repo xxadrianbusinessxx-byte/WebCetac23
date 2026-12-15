@@ -10,7 +10,8 @@
  *      ocultas, combinadas recortadas sin desbordar.
  *   3. El estilo (lista cerrada), el texto mostrado, los colores, las cotas.
  *   4. Quién edita qué plantilla y dónde se escribe el roster al bajarla.
- *   5. Que ningún componente del navegador importa ExcelJS ni su lector.
+ *   5. Que ningún componente del navegador importa ExcelJS ni su lector, y
+ *      (5b) el cableado de la Parte D: bajadas, subidas y navegación.
  *   6. (proceso hijo con --conditions=react-server) el lector y el escritor
  *      reales con libros armados aquí mismo con ExcelJS: estilos, combinadas,
  *      fórmulas con y sin resultado, ocultas, rutas absolutas (como el libro de
@@ -22,6 +23,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 
 const raiz = path.join(import.meta.dirname, "..");
 const modoIo = process.argv.includes("--io");
@@ -246,6 +248,29 @@ async function pruebasPuras() {
   eq(usanExceljs, ["lib/escolar/excel-vista/escribir-xlsx.ts", "lib/escolar/excel-vista/leer-xlsx.ts"], "solo dos archivos importan exceljs");
   ok("los dos son server-only", usanExceljs.every((f) => /^import "server-only";/m.test(fs.readFileSync(path.join(raiz, f), "utf8"))));
   ok("ninguna pieza dibuja con dangerouslySetInnerHTML", !fs.existsSync(path.join(raiz, "app/components/hoja-excel.tsx")) || !/dangerouslySetInnerHTML/.test(fs.readFileSync(path.join(raiz, "app/components/hoja-excel.tsx"), "utf8")));
+
+  console.log("\n5b) Parte D: el cableado de bajadas, subidas y navegación");
+  const leer = (r) => fs.readFileSync(path.join(raiz, r), "utf8");
+  // Las subidas publican su .xlsx SOLO después de guardar bien: el `return` del
+  // fallo va antes de `publicarExcelTrasSubida`.
+  const tras = (fuente, fn) => {
+    const cuerpo = fuente.slice(fuente.indexOf(`export async function ${fn}`));
+    const fin = cuerpo.indexOf("\nexport ", 10);
+    const b = fin > 0 ? cuerpo.slice(0, fin) : cuerpo;
+    const iFallo = b.indexOf("if (!r") >= 0 ? b.indexOf("if (!r") : b.indexOf("if (!resultado.ok)");
+    const iPub = b.indexOf("publicarExcelTrasSubida(");
+    return iPub > 0 && iFallo > 0 && iFallo < iPub;
+  };
+  ok("calificaciones: publica el .xlsx solo tras una subida buena", tras(leer("app/actions/calificaciones-normalizadas.ts"), "actionSubirCalificacionesArchivo"));
+  ok("asistencia: publica el .xlsx solo tras una subida buena", tras(leer("app/actions/asistencias.ts"), "actionConfirmarAsistencias"));
+  ok("la plantilla de asistencia se baja por la publicada", /plantillaAsistenciaParaBajar\(/.test(leer("app/actions/asistencias.ts")));
+  ok("la plantilla de materia se baja por la publicada", /plantillaMateriaParaBajar\(/.test(leer("app/actions/materias.ts")));
+  ok("el libro se publica con su propia capacidad (registro_parciales.cargar)", /actionPublicarLibroExcel[\s\S]{0,300}exigir\("registro_parciales\.cargar"\)/.test(leer("app/actions/registro-parciales.ts")));
+  ok("el panel solo ofrece publicar el libro con todas las hojas cargadas", /todasCargadas && libro/.test(leer("app/components/registro-parciales-panel.tsx")));
+  const docente = await import(pathToFileURL(path.join(raiz, "lib/navegacion/contenido-docente.ts")).href);
+  const adm = await import(pathToFileURL(path.join(raiz, "lib/navegacion/contenido-administracion.ts")).href);
+  eq(docente.piezaDe("materias", "plantilla"), "materia-plantilla", "Materias › Plantilla del alumno tiene pieza");
+  eq(adm.piezaDe("carga-excel", "plantillas"), { tipo: "plantillas-excel" }, "Carga por Excel › Plantillas tiene pieza");
 
   // 6) El lector y el escritor reales, en un proceso que puede cargar server-only.
   const hijo = spawnSync(process.execPath, ["--conditions=react-server", "--no-warnings", path.join(raiz, "scripts/test-plantillas-excel.mjs"), "--io"], { encoding: "utf8" });

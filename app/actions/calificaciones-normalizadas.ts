@@ -57,6 +57,7 @@ import { obtenerCicloOperativoGlobal } from "@/lib/escolar/ciclo/ciclo-estado";
 import { archivoCsvAFilas } from "@/lib/escolar/csv";
 import { matrizATablaDeEntrada } from "@/lib/escolar/excel-a-registros";
 import { recorteDeAlumno } from "@/lib/escolar/excel-vista/excel-vista";
+import { publicarExcelTrasSubida } from "@/lib/escolar/excel-vista/excel-subidas";
 import type { RecorteAlumno } from "@/lib/escolar/excel-vista/hoja-excel-puro";
 import { esquemaArchivoMateria } from "@/lib/validacion/esquemas-puro";
 import { leerFormData } from "@/lib/validacion/leer-form-data";
@@ -304,12 +305,22 @@ export async function actionSubirCalificacionesArchivo(
   }
 
   const supabase = await createClient();
-  return subirTabla(
+  const r = await subirTabla(
     supabase,
     g.sesion.profesorId ?? null,
     grupoMateriaId,
     matrizATablaDeEntrada(matriz),
   );
+  if (!r.ok) return r;
+  // PROMPT AH: la subida salió bien; su .xlsx se publica para que cada alumno
+  // vea su fila tal cual (el .csv/.xls no: no traen formato).
+  const avisos = await publicarExcelTrasSubida(
+    supabase,
+    { vista: "calificaciones", grupoMateriaId },
+    entrada.datos.archivo,
+    g.sesion.profesorId,
+  );
+  return { ...r, avisos: [...r.avisos, ...avisos] };
 }
 
 type ResultadoSubida = { ok: true; escritas: number; avisos: string[] } | Fallo;

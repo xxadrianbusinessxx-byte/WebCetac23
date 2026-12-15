@@ -22,7 +22,8 @@ import {
   type MateriaConNombreVisible,
 } from "@/lib/escolar/materia/nombres-visibles";
 import { listarMateriasCompletas } from "@/lib/escolar/materia/tablas-supabase";
-import { generarPlantillaMateriaXlsx } from "@/lib/escolar/materia/materias";
+import { plantillaMateriaParaBajar } from "@/lib/escolar/excel-vista/excel-subidas";
+import { resolverOperativoConParciales } from "@/lib/escolar/ciclo/evaluaciones";
 import {
   cambiarVisibilidadMateria,
   filtrarTablasVisibles,
@@ -441,8 +442,10 @@ export async function actionDescargarPlantillaMateria(
   grado: string,
   grupo: string,
   carrera: string,
+  /** PROMPT AH: con la materia elegida se baja SU plantilla Excel, si la publicó. */
+  materiaClave?: string,
 ): Promise<
-  | { ok: true; base64: string; nombreArchivo: string; alumnos: number }
+  | { ok: true; base64: string; nombreArchivo: string; alumnos: number; aviso?: string | null }
   | { ok: false; error: string }
 > {
   const g = await exigir("materia.descargar_plantilla");
@@ -454,7 +457,19 @@ export async function actionDescargarPlantillaMateria(
   }
 
   const supabase = await createClient();
-  return generarPlantillaMateriaXlsx(supabase, grado, grupo, carrera);
+  // PROMPT AH: la plantilla Excel publicada (materia → escuela) si la hay; si
+  // no, la generada de siempre (CURP | NOMBRE).
+  const operativo = await resolverOperativoConParciales(supabase, { cache: true });
+  return plantillaMateriaParaBajar(supabase, {
+    grado,
+    grupo,
+    carrera,
+    ciclo: operativo.ok ? operativo.periodoNombre : "",
+    periodoId: operativo.ok ? operativo.periodoId : undefined,
+    materiaClave: materiaClave ?? "",
+    profesorClave: g.sesion?.matricula ?? "",
+    profesorNombre: g.sesion?.nombre ?? "",
+  });
 }
 
 /**

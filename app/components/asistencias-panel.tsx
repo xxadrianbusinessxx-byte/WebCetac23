@@ -340,7 +340,8 @@ export function AsistenciasPanel({
     if (!grado || !grupo) return;
     setDescargandoMateria(true);
     setMensajeDescargaMateria(null);
-    const r = await actionDescargarPlantillaMateria(grado, grupo, carrera);
+    // PROMPT AH: con la materia elegida baja SU plantilla Excel (si la publicó).
+    const r = await actionDescargarPlantillaMateria(grado, grupo, carrera, materiaClave);
     setDescargandoMateria(false);
     if (!r.ok) {
       setMensajeDescargaMateria(r.error);
@@ -360,7 +361,7 @@ export function AsistenciasPanel({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       setMensajeDescargaMateria(
-        `Plantilla de materia generada: ${r.alumnos} alumnos.`,
+        `Plantilla de materia generada: ${r.alumnos} alumnos.${r.aviso ? ` ${r.aviso}` : ""}`,
       );
     } catch {
       setMensajeDescargaMateria("No se pudo generar el archivo.");
@@ -424,7 +425,8 @@ export function AsistenciasPanel({
     setConfirmando(false);
     if (r.ok) {
       setPreview(r.resumen);
-      setMensajeConfirmar("Asistencias guardadas correctamente.");
+      // PROMPT AH: si el .xlsx se publicó para los alumnos (o no), se dice.
+      setMensajeConfirmar(["Asistencias guardadas correctamente.", ...(r.avisos ?? [])].join(" "));
     } else {
       setMensajeConfirmar(r.error);
     }

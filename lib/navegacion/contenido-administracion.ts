@@ -21,6 +21,7 @@ export type PiezaAdministracion =
   | { tipo: "tutores" }
   | { tipo: "datos-incompletos" }
   | { tipo: "seguimiento-medico-excel" }
+  | { tipo: "plantillas-excel" }
   | { tipo: "constancias" }
   | { tipo: "reportes" }
   | { tipo: "documentos" }
@@ -43,6 +44,8 @@ const HUECOS: Readonly<Record<string, PiezaAdministracion>> = {
 
   // 2026-11-30 — subida masiva por Excel: de toda la escuela, no del alumno elegido.
   "carga-excel/seguimiento-medico": { tipo: "seguimiento-medico-excel" },
+  // PROMPT AH: las plantillas Excel de la escuela (el mismo panel del docente).
+  "carga-excel/plantillas": { tipo: "plantillas-excel" },
   "tutores/tutores": { tipo: "tutores" },
   // 2026-10-25 — el aviso de roster incompleto. No es del alumno elegido: es
   // de todo el ciclo, así que no pasa por el buscador.

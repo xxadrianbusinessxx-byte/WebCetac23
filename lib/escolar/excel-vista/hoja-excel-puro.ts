@@ -79,6 +79,20 @@ export type RecorteAlumno = {
   sinResultado: number;
 };
 
+/** Lo que guarda `plantillas_vista.contenido`. */
+export type ArchivoGuardado = { ruta: string; nombre: string; bytes: number; sha256: string };
+
+/** Qué plantilla hay en cada nivel (para el panel). */
+export type EstadoPlantillas = {
+  /** El SQL no está aplicado: no hay plantillas. */
+  sinTabla: boolean;
+  escuela: { publicada: ArchivoGuardado | null; borrador: ArchivoGuardado | null };
+  materia: { publicada: ArchivoGuardado | null; borrador: ArchivoGuardado | null } | null;
+};
+
+/** Una materia de la que el profesor es dueño activo. */
+export type MateriaConPlantilla = { grupoMateriaId: string; grupo: string; materia: string };
+
 /** Una hoja de asistencia publicada de una materia, ya recortada (calendario del alumno). */
 export type HojaAsistenciaAlumno = { materia: string; parcial: string; recorte: RecorteAlumno };
 

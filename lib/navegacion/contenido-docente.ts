@@ -31,7 +31,8 @@ export type PiezaDocente =
   | "asistencia-alumnos"
   | "calendario-escolar"
   | "mensajes-internos"
-  | "materia-recursos";
+  | "materia-recursos"
+  | "materia-plantilla";
 
 /** Clave = `idPestana/idApartado`, tal cual los devuelve el mapa. */
 const HUECOS: Readonly<Record<string, PiezaDocente>> = {
@@ -42,6 +43,8 @@ const HUECOS: Readonly<Record<string, PiezaDocente>> = {
   // Recursos de la materia: el MISMO panel de documentos, acotado por
   // `materia_interna`. No es un repositorio aparte.
   "materias/recursos": "materia-recursos",
+  // PROMPT AH: la plantilla Excel del alumno (bajar, subir, publicar).
+  "materias/plantilla": "materia-plantilla",
 
   // Calendario/Asistencias
   "calendario-asistencias/asistencias": "asistencia-alumnos",

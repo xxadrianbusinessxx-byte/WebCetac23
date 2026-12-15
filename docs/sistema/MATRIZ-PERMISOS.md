@@ -210,7 +210,7 @@ Leyenda de celdas — **esta notación es normativa**, la matriz implementada se
 ## 5. Inventario completo
 
 <!-- INVENTARIO:INICIO -->
-Generado por `npm run gen:matriz` — **no editar a mano**. 248 Server Actions.
+Generado por `npm run gen:matriz` — **no editar a mano**. 249 Server Actions.
 
 ### `actividades.ts`
 
@@ -591,6 +591,7 @@ Generado por `npm run gen:matriz` — **no editar a mano**. 248 Server Actions.
 |---|---|---|
 | `actionPrevisualizarRegistro` | exigir: registro_parciales.cargar | `registro_parciales.cargar` |
 | `actionCargarHojaRegistro` | exigir: registro_parciales.cargar | `registro_parciales.cargar` |
+| `actionPublicarLibroExcel` | exigir: registro_parciales.cargar | `registro_parciales.cargar` |
 | `actionUltimasCargasRegistro` | exigir: registro_parciales.cargar | `registro_parciales.cargar` |
 | `actionRegistroAlumno` | exigir: calificacion.ver | `calificacion.ver` |
 

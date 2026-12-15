@@ -211,6 +211,10 @@ const MATERIAS_DOCENTE: Pestana = {
     // permisos— así que se reusa con una columna `materia_interna` en CARPETAS
     // en vez de abrir un camino paralelo a esas mismas tablas (R6).
     act("recursos", "Recursos"),
+    // PROMPT AH (2026-12-15): la plantilla Excel que ve el alumno. Se baja, se
+    // cambia en Excel y se sube; el maestro, la de sus materias; el directivo,
+    // además la de la escuela (`plantilla.editar`, lo decide el servidor).
+    act("plantilla", "Plantilla del alumno"),
   ],
 };
 
@@ -398,7 +402,12 @@ const EXPEDIENTE: Pestana = {
 const CARGA_EXCEL_ADMINISTRACION: Pestana = {
   id: "carga-excel",
   label: "Carga por Excel",
-  apartados: [act("seguimiento-medico", "Seguimiento médico", ["Subir Excel", "Descargar plantilla"])],
+  apartados: [
+    act("seguimiento-medico", "Seguimiento médico", ["Subir Excel", "Descargar plantilla"]),
+    // PROMPT AH (2026-12-15): las plantillas Excel de calificaciones y asistencia
+    // de toda la escuela. El mismo panel que Materias › Plantilla del alumno.
+    act("plantillas", "Plantillas de calificaciones y asistencia"),
+  ],
 };
 
 const TUTORES_ADMINISTRACION: Pestana = {

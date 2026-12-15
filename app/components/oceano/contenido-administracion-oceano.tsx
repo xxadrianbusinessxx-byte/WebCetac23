@@ -17,6 +17,7 @@ import { ConstanciaEstudiosVistaPrevia } from "@/app/components/constancia-estud
 import { DocumentosPanel } from "@/app/components/documentos-panel";
 import { MensajesInternosPanel } from "@/app/components/mensajes-internos-panel";
 import { SeguimientoMedicoExcelPanel } from "@/app/components/seguimiento-medico-excel-panel";
+import { PlantillasExcelPanel } from "@/app/components/plantillas-excel-panel";
 import { TutoresPanel } from "@/app/components/tutores-panel";
 import { necesitaAlumno, type PiezaAdministracion } from "@/lib/navegacion/contenido-administracion";
 import { AvisoBuscarAlumno } from "./buscador-expediente-oceano";
@@ -108,6 +109,10 @@ export function ContenidoAdministracionOceano({
     // el alumno del buscador: la CURP de cada fila dice de quién es.
     case "seguimiento-medico-excel":
       return <SeguimientoMedicoExcelPanel modo={modo} />;
+
+    // PROMPT AH: las plantillas Excel de calificaciones y asistencia.
+    case "plantillas-excel":
+      return <PlantillasExcelPanel />;
 
     case "documentos":
       return <DocumentosPanel />;

@@ -17,6 +17,7 @@
 import { useEffect, useState } from "react";
 import {
   actionCargarHojaRegistro,
+  actionPublicarLibroExcel,
   actionPrevisualizarRegistro,
   actionUltimasCargasRegistro,
 } from "@/app/actions/registro-parciales";
@@ -79,6 +80,10 @@ async function leerLibro(archivo: File): Promise<HojaLibro[]> {
 
 export function RegistroParcialesPanel() {
   const [archivo, setArchivo] = useState<string | null>(null);
+  // PROMPT AH: el archivo mismo, para publicarlo cuando todas las hojas estén cargadas.
+  const [libro, setLibro] = useState<File | null>(null);
+  const [publicacion, setPublicacion] = useState<{ ok: boolean; texto: string } | null>(null);
+  const [publicando, setPublicando] = useState(false);
   const [hojas, setHojas] = useState<HojaLibro[]>([]);
   const [previa, setPrevia] = useState<Previsualizacion | null>(null);
   const [leyendo, setLeyendo] = useState(false);
@@ -101,6 +106,8 @@ export function RegistroParcialesPanel() {
 
   async function elegir(f: File) {
     setArchivo(f.name);
+    setLibro(f);
+    setPublicacion(null);
     setPrevia(null);
     setHojas([]);
     setResultados({});
@@ -128,6 +135,21 @@ export function RegistroParcialesPanel() {
     if (r.ok) setVersionCargas((v) => v + 1);
   }
 
+  // PROMPT AH: el libro se publica tal cual solo cuando TODAS las hojas
+  // cargables ya se cargaron: lo que ve el alumno nunca adelanta a los datos.
+  const cargables = previa?.ok ? previa.hojas.map((h, i) => (h.cargable ? i : -1)).filter((i) => i >= 0) : [];
+  const todasCargadas = cargables.length > 0 && cargables.every((i) => resultados[i]?.ok);
+
+  async function publicarLibro() {
+    if (!libro) return;
+    setPublicando(true);
+    const fd = new FormData();
+    fd.set("archivo", libro);
+    const r = await actionPublicarLibroExcel(fd);
+    setPublicando(false);
+    setPublicacion(r.ok ? { ok: true, texto: r.avisos.join(" ") || "Libro publicado." } : { ok: false, texto: r.error });
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <section className={CLASE_CAJA}>
@@ -152,6 +174,23 @@ export function RegistroParcialesPanel() {
       {leyendo && <p className={CLASE_TEXTO}>Leyendo y revisando el libro…</p>}
       {errorLectura && <p className={CLASE_ERROR}>{errorLectura}</p>}
       {previa && !previa.ok && <p className={CLASE_ERROR}>{previa.error}</p>}
+
+      {todasCargadas && libro && (
+        <section className={CLASE_CAJA}>
+          <p className={CLASE_TITULO}>Publicar el libro tal cual</p>
+          <p className={CLASE_TEXTO}>
+            Todas las hojas ya se cargaron. Si lo publicas, cada alumno verá su boleta como este Excel: el encabezado de la
+            hoja de su grupo y solo su fila. Sin publicarlo, se sigue viendo la boleta de siempre.
+          </p>
+          {publicacion ? (
+            <p className={publicacion.ok ? CLASE_TEXTO : CLASE_ERROR}>{publicacion.texto}</p>
+          ) : (
+            <button type="button" className={`mt-2 ${CLASE_BOTON_PRINCIPAL}`} disabled={publicando} onClick={() => void publicarLibro()}>
+              {publicando ? "Publicando…" : "Publicar el libro"}
+            </button>
+          )}
+        </section>
+      )}
 
       {previa?.ok && (
         <section className={CLASE_CAJA}>

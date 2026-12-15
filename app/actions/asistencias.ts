@@ -15,7 +15,6 @@ import {
   elegirFilaParaAnular,
   esquemaAtribucionDisponible,
   fijarClasesAsistidas,
-  generarPlantillaAsistencia,
   listarAportesDeProfesorEnDia,
   listarGruposAsistencia,
   obtenerAlumnosDelGrupo,
@@ -45,6 +44,7 @@ import { consultarPeriodo } from "@/lib/escolar/ciclo/ciclo-estado";
 import { obtenerNombreCompletoAlumno } from "@/lib/escolar/alumno/alumnos";
 import { listarCurpsDeTutor } from "@/lib/escolar/tutores/tutores";
 import { hojasAsistenciaDeAlumno, type HojaAsistenciaAlumno } from "@/lib/escolar/excel-vista/excel-vista";
+import { plantillaAsistenciaParaBajar, publicarExcelTrasSubida } from "@/lib/escolar/excel-vista/excel-subidas";
 
 /**
  * Server Actions de ASISTENCIAS DEL PROFESOR (Bloque 5B + Prompt C/D).
@@ -154,7 +154,8 @@ export async function actionDescargarPlantillaAsistencia(
     evaluacionId ?? null,
   );
   if (!operativo.ok) return { ok: false, error: operativo.error };
-  const resultado = await generarPlantillaAsistencia(supabase, {
+  // PROMPT AH: la plantilla publicada (materia → escuela) si la hay, si no la generada.
+  const resultado = await plantillaAsistenciaParaBajar(supabase, {
     grado,
     grupo,
     carrera,
@@ -236,7 +237,7 @@ export async function actionConfirmarAsistencias(
   evaluacionId?: string | null,
   reemplazarQr?: boolean,
 ): Promise<
-  | { ok: true; resumen: ResumenAsistencia }
+  | { ok: true; resumen: ResumenAsistencia; avisos?: string[] }
   | { ok: false; error: string }
 > {
   const g = await exigir("asistencia.subir");
@@ -273,7 +274,18 @@ export async function actionConfirmarAsistencias(
   });
 
   if (!resultado.ok) return resultado;
-  return { ok: true, resumen: resultado.plan.resumen };
+  // PROMPT AH: la subida salió bien; su .xlsx se publica para que cada alumno
+  // vea su fila tal cual. Solo con materia y parcial resueltos (es su clave).
+  const avisos =
+    resultado.plan.grupoMateriaId && evaluacionId
+      ? await publicarExcelTrasSubida(
+          supabase,
+          { vista: "asistencia", grupoMateriaId: resultado.plan.grupoMateriaId, evaluacionId },
+          entrada.datos.archivo,
+          sesion.profesorId,
+        )
+      : [];
+  return { ok: true, resumen: resultado.plan.resumen, avisos };
 }
 
 /**

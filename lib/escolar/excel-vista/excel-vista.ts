@@ -29,7 +29,10 @@ import {
   recortarLibroParaAlumno,
   ubicarCurp,
   type AlcancePlantilla,
+  type ArchivoGuardado,
+  type EstadoPlantillas,
   type HojaAsistenciaAlumno,
+  type MateriaConPlantilla,
   type HojaLeida,
   type RecorteAlumno,
 } from "./hoja-excel-puro.ts";
@@ -55,8 +58,6 @@ export type ClavePlantilla = {
   grupoMateriaId: string | null;
 };
 
-/** Lo que guarda `plantillas_vista.contenido`. */
-export type ArchivoGuardado = { ruta: string; nombre: string; bytes: number; sha256: string };
 
 type Resultado<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -204,13 +205,6 @@ type FilaPlantilla = {
   estado: "borrador" | "publicada";
   contenido: ArchivoGuardado;
   actualizado_en: string;
-};
-
-export type EstadoPlantillas = {
-  /** El SQL no está aplicado: no hay plantillas. */
-  sinTabla: boolean;
-  escuela: { publicada: ArchivoGuardado | null; borrador: ArchivoGuardado | null };
-  materia: { publicada: ArchivoGuardado | null; borrador: ArchivoGuardado | null } | null;
 };
 
 async function filasPlantilla(
@@ -457,7 +451,6 @@ export async function autorizarClavePlantilla(
   return { ok: true, clave: { vista: entrada.vista, alcance: entrada.alcance, grupoMateriaId: gm || null } };
 }
 
-export type MateriaConPlantilla = { grupoMateriaId: string; grupo: string; materia: string };
 
 /** Las materias de las que el profesor es dueño activo en el ciclo operativo. */
 export async function materiasDelDueno(
@@ -506,7 +499,7 @@ export async function libroDeAlumno(
   return posterior ? null : recorte;
 }
 
-export type { HojaAsistenciaAlumno } from "./hoja-excel-puro.ts";
+export type { ArchivoGuardado, EstadoPlantillas, HojaAsistenciaAlumno, MateriaConPlantilla } from "./hoja-excel-puro.ts";
 
 /**
  * Las hojas de asistencia publicadas de las materias del alumno: la del parcial

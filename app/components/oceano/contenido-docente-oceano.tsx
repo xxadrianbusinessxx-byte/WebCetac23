@@ -18,6 +18,7 @@ import { actionObtenerVistaMateria } from "@/app/actions/escolar";
 import { DocumentosPanel } from "@/app/components/documentos-panel";
 import { MensajesInternosPanel } from "@/app/components/mensajes-internos-panel";
 import { AsistenciasPanel } from "@/app/components/asistencias-panel";
+import { PlantillasExcelPanel } from "@/app/components/plantillas-excel-panel";
 import { BuscadorAlumnoProfesor } from "@/app/components/buscador-alumno-profesor";
 import { CalendarioEscolarPanel } from "@/app/components/calendario-escolar-panel";
 import {
@@ -134,6 +135,11 @@ export function ContenidoDocenteOceano({
   if (pieza === "materia-recursos") {
     // Mismo panel que Contenido › Documentos; cambia el ámbito, no el permiso.
     return <DocumentosPanel materiaInterna={seleccionada || undefined} />;
+  }
+
+  if (pieza === "materia-plantilla") {
+    // PROMPT AH: la plantilla Excel del alumno. Elige su propia materia.
+    return <PlantillasExcelPanel />;
   }
 
   if (pieza === "mensajes-internos") {
