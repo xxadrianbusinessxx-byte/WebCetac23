@@ -44,6 +44,7 @@ import { esquemaArchivoAsistencias } from "@/lib/validacion/esquemas-puro";
 import { consultarPeriodo } from "@/lib/escolar/ciclo/ciclo-estado";
 import { obtenerNombreCompletoAlumno } from "@/lib/escolar/alumno/alumnos";
 import { listarCurpsDeTutor } from "@/lib/escolar/tutores/tutores";
+import { hojasAsistenciaDeAlumno, type HojaAsistenciaAlumno } from "@/lib/escolar/excel-vista/excel-vista";
 
 /**
  * Server Actions de ASISTENCIAS DEL PROFESOR (Bloque 5B + Prompt C/D).
@@ -303,6 +304,8 @@ export async function actionObtenerEstadosAsistenciaAlumno(input: {
         parciales: { id: string; numero: number; nombre: string }[];
       }[];
       diasSinParcial: string[];
+      /** PROMPT AH: las hojas de asistencia publicadas, recortadas a su fila. */
+      hojasExcel: HojaAsistenciaAlumno[];
     }
   | { ok: false; error: string }
 > {
@@ -393,18 +396,22 @@ export async function actionObtenerEstadosAsistenciaAlumno(input: {
     materiasAsignadas = alcance.materiasAsignadas;
   }
 
-  const dias = await obtenerEstadosAsistenciaAlumno(supabase, {
-    curp,
-    grado,
-    grupo,
-    carrera: carrera || undefined,
-    ciclo: operativo.periodoNombre,
-    periodoId: operativo.periodoId,
-    profesorId: esRol(sesion.rol, "maestro") ? sesion.profesorId : null,
-    materiasAsignadas,
-    grupoId,
-    cacheCalendario: true, // PROMPT Z: solo lectura
-  });
+  // PROMPT AH: las hojas Excel publicadas se leen a la par del calendario.
+  const [dias, hojasExcel] = await Promise.all([
+    obtenerEstadosAsistenciaAlumno(supabase, {
+      curp,
+      grado,
+      grupo,
+      carrera: carrera || undefined,
+      ciclo: operativo.periodoNombre,
+      periodoId: operativo.periodoId,
+      profesorId: esRol(sesion.rol, "maestro") ? sesion.profesorId : null,
+      materiasAsignadas,
+      grupoId,
+      cacheCalendario: true, // PROMPT Z: solo lectura
+    }),
+    hojasAsistenciaDeAlumno(supabase, curp, grupoId ?? null, operativo.parciales, materiasAsignadas),
+  ]);
 
   const resumen = resumenAsistenciaPorParcial(
     dias.map((d) => ({
@@ -429,6 +436,7 @@ export async function actionObtenerEstadosAsistenciaAlumno(input: {
     resumenPorParcial: resumen.resumenes,
     conflictosParcial: resumen.conflictos,
     diasSinParcial: resumen.diasSinParcial,
+    hojasExcel,
   };
 }
 

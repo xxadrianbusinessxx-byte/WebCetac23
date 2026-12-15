@@ -16,6 +16,8 @@
  * dice que no está disponible. Activar responde qué archivo falta ejecutar.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { libroDeAlumno } from "../excel-vista/excel-vista.ts";
+import type { RecorteAlumno } from "../excel-vista/hoja-excel-puro.ts";
 
 import { buscarAlumnoPorCurp, nombreCompletoAlumno } from "../alumno/alumnos.ts";
 import { leerNumeroControl } from "../alumno/numero-control.ts";
@@ -293,6 +295,8 @@ export type VistaBoleta =
       activada: boolean;
       /** Parcial de esa activación, si la hay y es otro que el que se enseña. */
       parcialActivado: string | null;
+      /** PROMPT AH: el libro de SISEMS publicado, recortado a su fila (o null). */
+      excel: RecorteAlumno | null;
     }
   | { ok: true; disponible: false; mensaje: string }
   | { ok: false; error: string };
@@ -354,6 +358,11 @@ export async function boletaDeAlumno(
     if (!parcial) return { ok: false, error: "El ciclo operativo no tiene parciales activos." };
   }
   const elegido: ParcialBoleta = parcial;
+  // PROMPT AH: el libro publicado se lee a la par del resto (no es un viaje aparte).
+  const excelP = libroDeAlumno(supabase, operativo.periodoId, alumno.CURP, {
+    hastaNumero: opciones.alcance === "familia" ? elegido.numero : null,
+    parciales: operativo.parciales,
+  });
 
   // PROMPT Y — UN roster para las dos cosas: el de la asistencia (todas las
   // materias, también las inactivas, para nombrar sus días) y el de la boleta
@@ -409,5 +418,6 @@ export async function boletaDeAlumno(
     evaluacionId: elegido.id,
     activada: Boolean(aplica),
     parcialActivado: parcialActivado && parcialActivado !== elegido.nombre ? parcialActivado : null,
+    excel: await excelP,
   };
 }

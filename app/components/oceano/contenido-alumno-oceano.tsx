@@ -18,6 +18,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { HojaExcel } from "@/app/components/hoja-excel";
 import { actionVistaCalificacionesAlumno } from "@/app/actions/calificaciones-normalizadas";
 import type { VistaCalificacionesAlumno } from "@/app/actions/calificaciones-normalizadas";
 import { actionGuardarCamposPersonales } from "@/app/actions/etiquetas-dinamicas";
@@ -543,6 +544,10 @@ export function ContenidoAlumnoOceano({
             <p className="w-full text-center text-sm font-semibold text-[var(--oc-muted)]">
               Cargando calificaciones…
             </p>
+          ) : notas?.excel ? (
+            // PROMPT AH: con un Excel publicado por el profesor, se ve su Excel
+            // tal cual (encabezado y la fila de este alumno).
+            <HojaExcel recorte={notas.excel} etiqueta="las calificaciones" />
           ) : hayNotas ? (
             <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
               {listaNotas({ titulo: "Actividades", items: actividades })}

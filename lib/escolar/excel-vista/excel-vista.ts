@@ -16,7 +16,8 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { conCacheReferencia } from "../cache-referencia.ts";
-import { TABLA_EXCELS_VISTA, TABLA_PLANTILLAS_VISTA } from "../tables.ts";
+import { TABLA_EXCELS_VISTA, TABLA_PLANTILLAS_VISTA, TABLA_REGISTRO_PARCIALES } from "../tables.ts";
+import { materiasDelAlumno } from "../materia/calificaciones.ts";
 import { listarDuenosActivosDeMaterias } from "../catalogo/asignaciones-profesor.ts";
 import { listarMisMaterias } from "../catalogo/mis-materias.ts";
 import {
@@ -28,6 +29,7 @@ import {
   recortarLibroParaAlumno,
   ubicarCurp,
   type AlcancePlantilla,
+  type HojaAsistenciaAlumno,
   type HojaLeida,
   type RecorteAlumno,
 } from "./hoja-excel-puro.ts";
@@ -471,4 +473,87 @@ export async function materiasDelDueno(
       .filter((m) => m.estado === "mia")
       .map((m) => ({ grupoMateriaId: m.grupoMateriaId, grupo: m.grupo, materia: m.materia })),
   };
+}
+
+/* ── Lo que ven el alumno y su tutor (decisión 8) ───────────────────────── */
+
+/**
+ * El libro de SISEMS del ciclo, recortado para el alumno. A la FAMILIA solo se
+ * le enseña si el libro no trae notas de un parcial posterior al que tiene
+ * activado (`hastaNumero`): el libro lleva todas las columnas de parciales y no
+ * se pueden ocultar las de uno que dirección aún no liberó. `hastaNumero` null
+ * = personal, sin tope.
+ */
+export async function libroDeAlumno(
+  supabase: SupabaseClient,
+  periodoId: string,
+  curp: string,
+  tope: { hastaNumero: number | null; parciales: readonly { id: string; numero: number }[] },
+): Promise<RecorteAlumno | null> {
+  const recorte = await recorteDeAlumno(supabase, { vista: "libro", periodoId }, curp);
+  if (!recorte || tope.hastaNumero === null) return recorte;
+  const { data, error } = await supabase
+    .from(TABLA_REGISTRO_PARCIALES)
+    .select("evaluacion_id")
+    .eq("curp", curp)
+    .eq("periodo_id", periodoId)
+    .limit(2000);
+  if (error) return null;
+  const numero = new Map(tope.parciales.map((p) => [p.id, p.numero]));
+  const posterior = ((data ?? []) as { evaluacion_id: string }[]).some(
+    (n) => (numero.get(n.evaluacion_id) ?? Number.POSITIVE_INFINITY) > tope.hastaNumero!,
+  );
+  return posterior ? null : recorte;
+}
+
+export type { HojaAsistenciaAlumno } from "./hoja-excel-puro.ts";
+
+/**
+ * Las hojas de asistencia publicadas de las materias del alumno: la del parcial
+ * MÁS RECIENTE de cada materia (no todas: acota cuántos libros se leen). El
+ * maestro solo ve las de sus materias (`materiasPermitidas`).
+ */
+export async function hojasAsistenciaDeAlumno(
+  supabase: SupabaseClient,
+  curp: string,
+  grupoId: string | null,
+  parciales: readonly { id: string; numero: number; nombre: string }[],
+  materiasPermitidas?: ReadonlySet<string>,
+): Promise<HojaAsistenciaAlumno[]> {
+  try {
+    const materias = (await materiasDelAlumno(supabase, curp, true, grupoId ? [grupoId] : undefined)).filter(
+      (m) => !materiasPermitidas || materiasPermitidas.has(m.grupoMateriaId),
+    );
+    if (materias.length === 0) return [];
+    const { data, error } = await supabase
+      .from(TABLA_EXCELS_VISTA)
+      .select("grupo_materia_id, evaluacion_id")
+      .eq("vista", "asistencia")
+      .in("grupo_materia_id", materias.map((m) => m.grupoMateriaId));
+    if (error || !data) return [];
+    const parcial = new Map(parciales.map((p) => [p.id, p]));
+    const ultimo = new Map<string, { id: string; numero: number; nombre: string }>();
+    for (const fila of data as { grupo_materia_id: string; evaluacion_id: string }[]) {
+      const p = parcial.get(fila.evaluacion_id);
+      if (!p) continue;
+      const actual = ultimo.get(fila.grupo_materia_id);
+      if (!actual || p.numero > actual.numero) ultimo.set(fila.grupo_materia_id, p);
+    }
+    const hojas = await Promise.all(
+      materias
+        .filter((m) => ultimo.has(m.grupoMateriaId))
+        .map(async (m) => {
+          const p = ultimo.get(m.grupoMateriaId)!;
+          const recorte = await recorteDeAlumno(
+            supabase,
+            { vista: "asistencia", grupoMateriaId: m.grupoMateriaId, evaluacionId: p.id },
+            curp,
+          );
+          return recorte ? { materia: m.nombreVisible ?? m.nombre, parcial: p.nombre, recorte } : null;
+        }),
+    );
+    return hojas.filter((h): h is HojaAsistenciaAlumno => h !== null);
+  } catch {
+    return [];
+  }
 }

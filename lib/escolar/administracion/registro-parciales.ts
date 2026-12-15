@@ -15,6 +15,8 @@
  * falta ejecutar, y la familia ve «aún no está disponible».
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { libroDeAlumno } from "../excel-vista/excel-vista.ts";
+import type { RecorteAlumno } from "../excel-vista/hoja-excel-puro.ts";
 
 import { buscarAlumnoPorCurp, nombreCompletoAlumno } from "../alumno/alumnos.ts";
 import { leerNumeroControl } from "../alumno/numero-control.ts";
@@ -219,6 +221,8 @@ export type VistaRegistro =
       activado: boolean;
       hastaActivado: string | null;
       personal: boolean;
+      /** PROMPT AH: el libro de SISEMS publicado, recortado a su fila (o null). */
+      excel: RecorteAlumno | null;
     }
   | { ok: true; disponible: false; mensaje: string }
   | { ok: false; error: string };
@@ -264,6 +268,11 @@ export async function registroDeAlumno(
   const aplica = activacionQueAplica(activacionesDe(activas, "registro_parciales"), { grado, grupoId });
   const tope = aplica ? (parciales.find((p) => p.id === aplica.evaluacionId) ?? null) : null;
   if (familia && !tope) return noDisponible;
+  // PROMPT AH: el libro publicado, a la par de armar el registro.
+  const excelP = libroDeAlumno(supabase, ciclo.periodo.id, alumno.CURP, {
+    hastaNumero: familia ? (tope?.numero ?? 0) : null,
+    parciales,
+  });
 
   if (notasLeidas.error) {
     if (esEsquemaPendiente(notasLeidas.error)) return familia ? noDisponible : { ok: false, error: SQL_PENDIENTE };
@@ -299,5 +308,6 @@ export async function registroDeAlumno(
     activado: Boolean(tope),
     hastaActivado: tope?.nombre ?? null,
     personal: !familia,
+    excel: await excelP,
   };
 }

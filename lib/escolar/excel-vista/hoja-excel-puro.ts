@@ -79,6 +79,9 @@ export type RecorteAlumno = {
   sinResultado: number;
 };
 
+/** Una hoja de asistencia publicada de una materia, ya recortada (calendario del alumno). */
+export type HojaAsistenciaAlumno = { materia: string; parcial: string; recorte: RecorteAlumno };
+
 /* ── Cotas (decisión 12) ────────────────────────────────────────────────── */
 
 export const LIMITES_EXCEL = {

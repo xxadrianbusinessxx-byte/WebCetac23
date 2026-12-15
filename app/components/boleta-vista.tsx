@@ -25,6 +25,7 @@ import { useEffect, useState } from "react";
 import { actionBoletaAlumno } from "@/app/actions/boletas";
 import { actionRegistroAlumno } from "@/app/actions/registro-parciales";
 import { VisorConZoom } from "@/app/components/ui/visor-con-zoom";
+import { HojaExcel } from "@/app/components/hoja-excel";
 import { CARPETA_DECORACIONES_PUBLIC } from "@/lib/decoraciones/config";
 import type { VistaBoleta } from "@/lib/escolar/administracion/boleta";
 import type { BoletaArmada } from "@/lib/escolar/administracion/boleta-puro";
@@ -281,11 +282,16 @@ export function RegistroParcialesAlumno({ curp }: { curp: string }) {
         </p>
       )}
       <div className="boleta-solo-pantalla">
-        <VisorConZoom etiqueta="el registro de calificaciones">
-          <div className="shadow-lg [container-type:inline-size]">
-            <HojaRegistro r={vista.registro} />
-          </div>
-        </VisorConZoom>
+        {vista.excel ? (
+          // PROMPT AH: con el libro de SISEMS publicado, se ve el libro tal cual.
+          <HojaExcel recorte={vista.excel} etiqueta="el registro de calificaciones" />
+        ) : (
+          <VisorConZoom etiqueta="el registro de calificaciones">
+            <div className="shadow-lg [container-type:inline-size]">
+              <HojaRegistro r={vista.registro} />
+            </div>
+          </VisorConZoom>
+        )}
       </div>
     </div>
   );
@@ -345,11 +351,16 @@ export function BoletaAlumnoPanel({ curp }: { curp: string }) {
         </div>
       )}
       <div className="boleta-solo-pantalla">
-        <VisorConZoom etiqueta="la boleta">
-          <div className="shadow-lg [container-type:inline-size]">
-            <HojaBoleta b={vista.boleta} />
-          </div>
-        </VisorConZoom>
+        {vista.excel ? (
+          // PROMPT AH: con el libro de SISEMS publicado, la boleta es el libro tal cual.
+          <HojaExcel recorte={vista.excel} etiqueta="la boleta" />
+        ) : (
+          <VisorConZoom etiqueta="la boleta">
+            <div className="shadow-lg [container-type:inline-size]">
+              <HojaBoleta b={vista.boleta} />
+            </div>
+          </VisorConZoom>
+        )}
       </div>
     </div>
   );
@@ -357,8 +368,10 @@ export function BoletaAlumnoPanel({ curp }: { curp: string }) {
   return (
     <div className="flex flex-col gap-5">
       {boleta}
-      {/* PROMPT AD: el registro por parcial, con su propia activación. */}
-      <RegistroParcialesAlumno curp={curp} />
+      {/* PROMPT AD: el registro por parcial, con su propia activación. Con la
+          boleta ya en el libro de SISEMS (PROMPT AH), el registro sería la MISMA
+          hoja otra vez: no se repite. */}
+      {!(vista?.ok && vista.disponible && vista.excel) && <RegistroParcialesAlumno curp={curp} />}
       <p className="boleta-aviso-impresion">La boleta y el registro solo se consultan en pantalla.</p>
       <style>{`
         .boleta-aviso-impresion { display: none; }

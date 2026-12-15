@@ -56,6 +56,8 @@ import { createClient } from "@/lib/supabase/server";
 import { obtenerCicloOperativoGlobal } from "@/lib/escolar/ciclo/ciclo-estado";
 import { archivoCsvAFilas } from "@/lib/escolar/csv";
 import { matrizATablaDeEntrada } from "@/lib/escolar/excel-a-registros";
+import { recorteDeAlumno } from "@/lib/escolar/excel-vista/excel-vista";
+import type { RecorteAlumno } from "@/lib/escolar/excel-vista/hoja-excel-puro";
 import { esquemaArchivoMateria } from "@/lib/validacion/esquemas-puro";
 import { leerFormData } from "@/lib/validacion/leer-form-data";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -151,6 +153,8 @@ export type NotasDeMateria = {
  *  sus notas de esa materia. */
 export type VistaCalificacionesAlumno = NotasDeMateria & {
   materias: MateriaDelAlumno[];
+  /** PROMPT AH: el Excel de calificaciones publicado de la materia, recortado a su fila. */
+  excel?: RecorteAlumno | null;
 };
 
 const vistaVacia = (curp: string, materias: MateriaDelAlumno[]): VistaCalificacionesAlumno => ({
@@ -198,7 +202,12 @@ export async function actionVistaCalificacionesAlumno(
     return vistaVacia(curp, materias);
   }
 
-  return { ...(await armarVista(supabase, curp, grupoMateriaId)), materias };
+  // PROMPT AH: el Excel publicado de la materia se lee a la par de las notas.
+  const [vista, excel] = await Promise.all([
+    armarVista(supabase, curp, grupoMateriaId),
+    recorteDeAlumno(supabase, { vista: "calificaciones", grupoMateriaId }, curp),
+  ]);
+  return { ...vista, materias, excel };
 }
 
 /** Las notas de un alumno en una materia, ya agrupadas. Sin autorización:

@@ -1,5 +1,7 @@
 "use client";
 
+import { HojaExcel } from "@/app/components/hoja-excel";
+import type { HojaAsistenciaAlumno } from "@/lib/escolar/excel-vista/hoja-excel-puro";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -69,6 +71,8 @@ type ContextoAsistenciaAlumno = {
     parciales: { id: string; numero: number; nombre: string }[];
   }[];
   diasSinParcial: string[];
+  /** PROMPT AH: hojas de asistencia publicadas, ya recortadas a su fila. */
+  hojasExcel: HojaAsistenciaAlumno[];
 };
 
 
@@ -259,6 +263,7 @@ export function CalendarioAsistenciaAlumno({
             resumenPorParcial: res.resumenPorParcial,
             conflictosParcial: res.conflictosParcial,
             diasSinParcial: res.diasSinParcial,
+            hojasExcel: res.hojasExcel,
           });
         } else {
           setDias([]);
@@ -731,6 +736,22 @@ export function CalendarioAsistenciaAlumno({
                 )}
             </div>
           )}
+
+          {/* PROMPT AH: la hoja de asistencia que subió el profesor, tal cual su
+              Excel, DEBAJO del calendario (justificar y anular viven arriba). */}
+          {datos?.hojasExcel.map((h) => (
+            <details
+              key={`${h.materia}|${h.parcial}`}
+              className="rounded-3xl border border-[var(--oc-border)] bg-[var(--oc-input)] p-3"
+            >
+              <summary className="cursor-pointer text-[11px] font-extrabold uppercase tracking-wide text-[var(--oc-text)]">
+                Hoja de asistencia · {h.materia} ({h.parcial})
+              </summary>
+              <div className="mt-3">
+                <HojaExcel recorte={h.recorte} etiqueta={`la hoja de asistencia de ${h.materia}`} />
+              </div>
+            </details>
+          ))}
         </>
       )}
     </div>
