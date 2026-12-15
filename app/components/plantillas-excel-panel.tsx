@@ -30,6 +30,8 @@ import type {
   MateriaConPlantilla,
   RecorteAlumno,
 } from "@/lib/escolar/excel-vista/hoja-excel-puro";
+import { actionAbrirExcelPlantilla, actionGuardarExcelPlantilla } from "@/app/actions/editor-excel";
+import EditorExcel from "@/app/components/editor-excel";
 import { HojaExcel } from "@/app/components/hoja-excel";
 import { SelectorArchivo } from "@/app/components/ui/selector-archivo";
 
@@ -292,13 +294,23 @@ export function PlantillasExcelPanel() {
           </ul>
           {!delNivel?.publicada && !delNivel?.borrador && (
             <p className={`mt-2 ${CLASE_TEXTO}`}>
-              Para empezar, baja la plantilla de siempre desde{" "}
+              Para empezar, edítala aquí en la web (abre con CURP y NOMBRE) o baja la plantilla de siempre desde{" "}
               {vista === "asistencia" ? "Materias › Asistencia" : "Materias › Asistencia (plantilla de materia)"}, cámbiala en
               Excel y súbela aquí.
             </p>
           )}
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
+            <EditorExcel
+              titulo={`Plantilla de ${vista} · ${clave.alcance === "plantel" ? "toda la escuela" : "materia"} · al guardar queda como borrador`}
+              etiqueta="Editar en la web"
+              className={CLASE_BOTON_PRINCIPAL}
+              deshabilitado={ocupado}
+              abrir={() => actionAbrirExcelPlantilla(clave)}
+              guardar={actionGuardarExcelPlantilla}
+              campos={{ vista: clave.vista, alcance: clave.alcance, grupoMateriaId: clave.grupoMateriaId }}
+              alGuardar={() => setVersion((n) => n + 1)}
+            />
             <SelectorArchivo
               accept=".xlsx"
               onArchivo={(f) => setArchivo(f)}

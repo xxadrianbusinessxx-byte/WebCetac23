@@ -682,6 +682,29 @@ export const esquemaSubirPlantilla = v.object(
   MSJ_PLANTILLA,
 );
 
+/* ── PROMPT AI: el editor web de Excel ─────────────────────────────────── */
+
+const MSJ_EDITOR = "Faltan datos del Excel que se edita.";
+/** El libro del editor llega como gzip de su JSON: 4 MB comprimidos es de sobra. */
+export const LIBRO_EDITOR_MAX_BYTES = 4 * 1024 * 1024;
+
+const materiaEditor = {
+  grado: texto("Elige el grado.", 10),
+  grupo: texto("Elige el grupo.", 10),
+  carrera: textoOpcional("La carrera no es válida.", 120),
+  materiaClave: texto("Elige la materia.", 160),
+  evaluacionId: textoOpcional("El parcial no es válido.", 64),
+};
+const guardadoEditor = {
+  base: texto("Vuelve a abrir el editor.", 64),
+  libro: archivoConTope(MSJ_EDITOR, LIBRO_EDITOR_MAX_BYTES, "El libro es demasiado grande para guardarlo."),
+};
+
+export const esquemaAbrirExcelMateria = v.object(materiaEditor, MSJ_EDITOR);
+export const esquemaGuardarExcelMateria = v.object({ ...materiaEditor, ...guardadoEditor }, MSJ_EDITOR);
+export const esquemaGuardarExcelPlantilla = v.object({ ...clavePlantilla, ...guardadoEditor }, MSJ_EDITOR);
+export const esquemaGuardarExcelLibro = v.object(guardadoEditor, MSJ_EDITOR);
+
 /** El libro de SISEMS completo, para guardarlo como Excel publicado. */
 export const esquemaGuardarLibroExcel = v.object(
   { archivo: archivoConTope(MSJ.archivoExcel, PLANTILLA_EXCEL_MAX_BYTES, "El archivo pasa de 2 MB.") },

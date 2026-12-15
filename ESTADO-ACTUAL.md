@@ -105,7 +105,7 @@ en el GLOSARIO y en el código; el **relato** del cambio, en la BITACORA.
 (`ALUMNOS` + inscripción en el operativo + tutor opcional) componiendo las escrituras que ya
 existían (`alta-manual-alumno.ts`); capacidad `alumno.cargar_roster`, +`tutor.crear` si lleva tutor. **Carga del roster (2026-10-25)**: acepta `numero_control` (único: valida, completa y descarta con su motivo el repetido) y baja el roster del ciclo como `.xlsx` con grado, grupo y carrera — encabezados que la propia carga reconoce, para rellenar y volver a subir (`plantilla-roster-puro.ts`).
 **Roster de tutores (2026-10-25)**: editar, quitar y borrar roster son **solo del técnico**; «borrar» es `activo = false` (`tutores-borrado-puro.ts`). Administración › Notificaciones: a quién le falta CURP, nombre o número de control (solo lectura).
-**Boleta generada (PROMPT X)**: el directivo activa la de un parcial (plantel, grado o grupo, `boleta.activar`); alumno/tutor la ven en Perfil › Boleta, armada al leer con la nota `promedio` actual (`boleta-puro.ts`). **Registro por parcial (PROMPT AD)**: dirección sube el libro de SISEMS (`registro_parciales`) y lo activa aparte (`documento`). **Plantillas Excel (PROMPT AH)**: se bajan y suben (.xlsx); el alumno ve su fila del Excel subido (`excels_vista`); SQL aplicado.
+**Boleta generada (PROMPT X)**: el directivo activa la de un parcial (plantel, grado o grupo, `boleta.activar`); alumno/tutor la ven en Perfil › Boleta, armada al leer con la nota `promedio` actual (`boleta-puro.ts`). **Registro por parcial (PROMPT AD)**: dirección sube el libro de SISEMS (`registro_parciales`) y lo activa aparte (`documento`). **Plantillas Excel (PROMPT AH/AI)**: se bajan, suben o editan en la web (Univer, «Guardar» solo guarda); el alumno ve su fila del Excel subido (`excels_vista`); SQL aplicado.
 
 ## 6. Pendiente humano (no lo puede hacer un agente)
 
@@ -125,7 +125,7 @@ scripts/  vivos · _peligrosos/ (no ejecutar) · _archivo/ (no re-ejecutar)
 docs/     normativo/ (obliga) · sistema/ (el presente) · historial/ (el pasado)
 ```
 
-Red de pruebas: **76 suites** y un workflow de CI que las corre junto a tipos, lint,
+Red de pruebas: **77 suites** y un workflow de CI que las corre junto a tipos, lint,
 permisos y build (`.github/workflows/verificacion.yml` es la lista viva).
 
 **Dos de ellas no prueban un módulo: `test-orden` (el repo) y `test-gen-contexto` (el índice y el generador).** `scripts/test-orden.mjs` es la

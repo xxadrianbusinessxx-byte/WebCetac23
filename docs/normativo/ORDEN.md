@@ -60,7 +60,7 @@ la misma unidad que usan `docs/sistema/MAPA-DEL-SISTEMA.md` y este documento.
 | `tutores/` | tutores, tutores-types |
 | `administracion/` | reportes, citas, constancias y buzón (`administracion`), agenda de citas y constancia (+`-puro`), flujos-puro, hora-plantel-puro |
 | `portada/` | la portada pública administrable: portada (+`-puro`) |
-| `excel-vista/` | (PROMPT AH) plantillas Excel y Excel publicados: `hoja-excel-puro` (recorte, estilo, permisos), `leer-xlsx` y `escribir-xlsx` (los ÚNICOS que importan `exceljs`, server-only), `excel-vista` (Storage y tablas) |
+| `excel-vista/` | (PROMPT AH) plantillas Excel y Excel publicados: `hoja-excel-puro` (recorte, estilo, permisos), `leer-xlsx`, `escribir-xlsx` y (PROMPT AI) `libro-editable` (los ÚNICOS que importan `exceljs`, server-only), `excel-vista` (Storage y tablas); (PROMPT AI) editor web: `libro-univer-puro` (Excel ↔ Univer, saneado) y `excel-trabajo` (abrir/guardar copias de trabajo) |
 | (raíz) | transversales: `tables`, `types`, `nombres`, `fechas`, `csv`, `buscar-en-filas`, `matriz-hoja`, `exportar-xlsx`, `excel-a-registros`, `openapi`, `comentarios`, `documentos`, `documentos-permisos-puro`, `mensajes-internos` |
 
 **Dentro de `lib/escolar/` los imports son relativos, y en todo `lib/` llevan

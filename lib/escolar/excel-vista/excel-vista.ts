@@ -72,7 +72,7 @@ function tablaAusente(error: { code?: string; message?: string } | null): boolea
 
 /* ── Lectura de un .xlsx guardado, con caché por contenido ──────────────── */
 
-async function descargar(supabase: SupabaseClient, ruta: string): Promise<Uint8Array | null> {
+export async function descargar(supabase: SupabaseClient, ruta: string): Promise<Uint8Array | null> {
   const { data, error } = await supabase.storage.from(BUCKET_EXCELS).download(ruta);
   if (error || !data) return null;
   return new Uint8Array(await data.arrayBuffer());
@@ -195,6 +195,22 @@ export async function recorteDeAlumno(
   } catch {
     return null;
   }
+}
+
+/** El .xlsx publicado de una clave, tal cual (para abrirlo en el editor). */
+export async function bytesExcelPublicado(
+  supabase: SupabaseClient,
+  clave: ClaveExcel,
+): Promise<{ nombre: string; bytes: Uint8Array } | null> {
+  let q = supabase.from(TABLA_EXCELS_VISTA).select("ruta, nombre").eq("vista", clave.vista);
+  q = clave.periodoId ? q.eq("periodo_id", clave.periodoId) : q.is("periodo_id", null);
+  q = clave.grupoMateriaId ? q.eq("grupo_materia_id", clave.grupoMateriaId) : q.is("grupo_materia_id", null);
+  q = clave.evaluacionId ? q.eq("evaluacion_id", clave.evaluacionId) : q.is("evaluacion_id", null);
+  const { data, error } = await q.maybeSingle();
+  if (error || !data) return null;
+  const fila = data as { ruta: string; nombre: string };
+  const bytes = await descargar(supabase, fila.ruta);
+  return bytes ? { nombre: fila.nombre, bytes } : null;
 }
 
 /* ── Plantillas (decisión 9) ────────────────────────────────────────────── */
@@ -355,6 +371,25 @@ export async function bytesDePlantilla(
 ): Promise<{ archivo: ArchivoGuardado; bytes: Uint8Array } | null> {
   const { filas } = await filasPlantilla(supabase, c.vista, c.grupoMateriaId);
   const fila = elegir(filas.filter((f) => f.alcance === c.alcance), c.alcance, estado);
+  if (!fila) return null;
+  const bytes = await descargar(supabase, fila.contenido.ruta);
+  return bytes ? { archivo: fila.contenido, bytes } : null;
+}
+
+/**
+ * La plantilla que se abre en el editor web para un nivel (PROMPT AI): su
+ * borrador; si no, su publicada; si es de materia, la publicada de la escuela.
+ * `null`: no hay ninguna y se empieza de una hoja con CURP y NOMBRE.
+ */
+export async function plantillaParaEditorWeb(
+  supabase: SupabaseClient,
+  c: ClavePlantilla,
+): Promise<{ archivo: ArchivoGuardado; bytes: Uint8Array } | null> {
+  const { filas } = await filasPlantilla(supabase, c.vista, c.grupoMateriaId);
+  const fila =
+    elegir(filas, c.alcance, "borrador") ??
+    elegir(filas, c.alcance, "publicada") ??
+    (c.alcance === "materia" ? elegir(filas, "plantel", "publicada") : null);
   if (!fila) return null;
   const bytes = await descargar(supabase, fila.contenido.ruta);
   return bytes ? { archivo: fila.contenido, bytes } : null;

@@ -28,6 +28,8 @@
   "dependencies": {
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.105.4",
+    "@univerjs/preset-sheets-core": "^1.6.3",
+    "@univerjs/presets": "^1.6.3",
     "browser-image-compression": "^2.0.2",
     "cloudinary": "^2.10.0",
     "exceljs": "4.4.0",

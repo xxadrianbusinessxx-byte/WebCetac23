@@ -16,7 +16,9 @@ import { generarPlantillaAsistencia, obtenerAlumnosDelGrupo } from "../asistenci
 import { resolverGrupoMateriaIdSubida } from "../asistencia/asistencia-materia-resolucion.ts";
 import type { ContextoAsistencia, ResultadoPlantilla } from "../asistencia/asistencia-comun.ts";
 import { generarPlantillaMateriaXlsx } from "../materia/materias.ts";
-import { aplicarPlantillaPublicada, guardarExcelPublicado, type ClaveExcel } from "./excel-vista.ts";
+import { resolverOperativoConParciales, resolverOperativoYValidarParcial } from "../ciclo/evaluaciones.ts";
+import { aplicarPlantillaPublicada, bytesExcelPublicado, guardarExcelPublicado, type ClaveExcel } from "./excel-vista.ts";
+import type { ClaveTrabajo, Origen } from "./excel-trabajo.ts";
 
 /** La plantilla de asistencia: la publicada (si hay) rellenada, o la generada. */
 export async function plantillaAsistenciaParaBajar(
@@ -83,4 +85,122 @@ export async function publicarExcelTrasSubida(
   } catch {
     return ["El Excel no se pudo publicar."];
   }
+}
+
+/* ── PROMPT AI: qué Excel abre el editor web ────────────────────────────── */
+
+export type PedidoMateriaEditor = {
+  grado: string;
+  grupo: string;
+  carrera: string;
+  materiaClave: string;
+  evaluacionId: string | null;
+};
+
+export type SesionEditor = { matricula: string; nombre: string; profesorId: number };
+
+export type ExcelDelEditor =
+  | { ok: true; clave: ClaveTrabajo; nombre: string; origen: Origen }
+  | { ok: false; error: string };
+
+/** Un nombre de archivo sin caracteres que Windows no acepta. */
+function nombreArchivo(partes: string[]): string {
+  const base = partes.filter(Boolean).join(" ").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
+  return `${base.slice(0, 120) || "Excel"}.xlsx`;
+}
+
+/**
+ * La copia de trabajo de CALIFICACIONES de una materia: por profesor y materia.
+ * Si aún no la hay, se abre la plantilla que hoy se baja (publicada o generada).
+ */
+export async function excelDeCalificacionesParaEditor(
+  supabase: SupabaseClient,
+  pedido: PedidoMateriaEditor,
+  sesion: SesionEditor,
+): Promise<ExcelDelEditor> {
+  if (!pedido.materiaClave.trim()) return { ok: false, error: "Elige la materia para abrir su Excel." };
+  const op = await resolverOperativoConParciales(supabase, { cache: true });
+  if (!op.ok) return { ok: false, error: op.error };
+  const ctx: ContextoAsistencia = {
+    grado: pedido.grado,
+    grupo: pedido.grupo,
+    carrera: pedido.carrera,
+    ciclo: op.periodoNombre,
+    periodoId: op.periodoId,
+    materiaClave: pedido.materiaClave,
+    profesorClave: sesion.matricula,
+    profesorId: sesion.profesorId,
+    profesorNombre: sesion.nombre || sesion.matricula,
+  };
+  const gm = await resolverGrupoMateriaIdSubida(supabase, ctx);
+  if (!gm.ok) return gm;
+  if (!gm.grupoMateriaId) return { ok: false, error: "Esa materia no está dada de alta en el grupo." };
+  return {
+    ok: true,
+    clave: { tipo: "calificaciones", grupoMateriaId: gm.grupoMateriaId, profesorId: sesion.profesorId },
+    nombre: nombreArchivo(["Calificaciones", `${pedido.grado}${pedido.grupo}`, gm.nombreVisible ?? pedido.materiaClave]),
+    origen: async () => {
+      const p = await plantillaMateriaParaBajar(supabase, ctx);
+      if (!p.ok) return p;
+      return { ok: true, bytes: new Uint8Array(Buffer.from(p.base64, "base64")), avisos: p.aviso ? [p.aviso] : [] };
+    },
+  };
+}
+
+/**
+ * La copia de trabajo de ASISTENCIA de una materia y un parcial. Si aún no la
+ * hay, se abre la plantilla de asistencia que hoy se baja (con fechas y alumnos).
+ */
+export async function excelDeAsistenciaParaEditor(
+  supabase: SupabaseClient,
+  pedido: PedidoMateriaEditor,
+  sesion: SesionEditor,
+): Promise<ExcelDelEditor> {
+  if (!pedido.materiaClave.trim()) return { ok: false, error: "Elige la materia para abrir su Excel." };
+  const op = await resolverOperativoYValidarParcial(supabase, pedido.evaluacionId);
+  if (!op.ok) return { ok: false, error: op.error };
+  const ctx: ContextoAsistencia = {
+    grado: pedido.grado,
+    grupo: pedido.grupo,
+    carrera: pedido.carrera,
+    ciclo: op.periodoNombre,
+    periodoId: op.periodoId,
+    evaluacionId: pedido.evaluacionId,
+    evaluaciones: op.parciales,
+    materiaClave: pedido.materiaClave,
+    profesorClave: sesion.matricula,
+    profesorId: sesion.profesorId,
+    profesorNombre: sesion.nombre || sesion.matricula,
+  };
+  const gm = await resolverGrupoMateriaIdSubida(supabase, ctx);
+  if (!gm.ok) return gm;
+  if (!gm.grupoMateriaId) return { ok: false, error: "Esa materia no está dada de alta en el grupo." };
+  const parcial = op.parciales.find((p) => p.id === pedido.evaluacionId)?.nombre ?? "";
+  return {
+    ok: true,
+    clave: { tipo: "asistencia", grupoMateriaId: gm.grupoMateriaId, evaluacionId: pedido.evaluacionId, profesorId: sesion.profesorId },
+    nombre: nombreArchivo(["Asistencia", `${pedido.grado}${pedido.grupo}`, gm.nombreVisible ?? pedido.materiaClave, parcial]),
+    origen: async () => {
+      const p = await plantillaAsistenciaParaBajar(supabase, ctx);
+      if (!p.ok) return p;
+      const aviso = p.plantilla.aviso;
+      return { ok: true, bytes: new Uint8Array(Buffer.from(p.plantilla.base64, "base64")), avisos: aviso ? [aviso] : [] };
+    },
+  };
+}
+
+/** La copia de trabajo del LIBRO de SISEMS del ciclo; si no la hay, el libro publicado. */
+export async function excelDeLibroParaEditor(supabase: SupabaseClient): Promise<ExcelDelEditor> {
+  const op = await resolverOperativoConParciales(supabase, { cache: true });
+  if (!op.ok) return { ok: false, error: op.error };
+  return {
+    ok: true,
+    clave: { tipo: "libro", periodoId: op.periodoId },
+    nombre: nombreArchivo(["Registro de calificaciones", op.periodoNombre]),
+    origen: async () => {
+      const publicado = await bytesExcelPublicado(supabase, { vista: "libro", periodoId: op.periodoId });
+      if (!publicado) return { ok: false, error: "Aún no hay libro publicado: cárgalo y publícalo primero en Registro de parciales." };
+      return { ok: true, bytes: publicado.bytes };
+    },
+  };
 }

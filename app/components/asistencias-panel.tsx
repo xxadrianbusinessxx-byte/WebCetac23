@@ -11,7 +11,16 @@ import {
   type MateriaHorarioUI,
 } from "@/app/actions/asistencias";
 import { actionDescargarPlantillaMateria } from "@/app/actions/materias";
+import {
+  actionAbrirExcelAsistencia,
+  actionAbrirExcelCalificaciones,
+  actionBajarExcelAsistencia,
+  actionBajarExcelCalificaciones,
+  actionGuardarExcelAsistencia,
+  actionGuardarExcelCalificaciones,
+} from "@/app/actions/editor-excel";
 import { CatalogoMateriasAsistencia } from "@/app/components/asistencias-catalogo";
+import EditorExcel from "@/app/components/editor-excel";
 import { SelectorArchivo } from "@/app/components/ui/selector-archivo";
 import type { ResumenAsistencia } from "@/lib/escolar/asistencia/asistencias";
 
@@ -532,6 +541,20 @@ export function AsistenciasPanel({
                     : "Falta elegir el parcial para generarla."}
                 </span>
               </div>
+              {seleccionCompleta && (
+                <div className="flex flex-wrap items-center gap-1">
+                  {/* PROMPT AI: la misma hoja, editada en la web. Guardar solo guarda
+                      tu copia; para registrar la asistencia, bájala y súbela abajo. */}
+                  <EditorExcel
+                    titulo={`Asistencia · ${materiaSeleccionada.nombre} · ${grado}${grupo}${parcialSeleccionado ? ` · ${parcialSeleccionado.nombre}` : ""}`}
+                    className="rounded-full border border-[var(--oc-border)] bg-[var(--oc-input)] px-4 py-2 text-[11px] font-extrabold uppercase tracking-wide text-[var(--oc-text)] transition hover:brightness-110 disabled:opacity-60"
+                    abrir={() => actionAbrirExcelAsistencia({ grado, grupo, carrera, materiaClave, evaluacionId: parcialId })}
+                    guardar={actionGuardarExcelAsistencia}
+                    bajarGuardado={() => actionBajarExcelAsistencia({ grado, grupo, carrera, materiaClave, evaluacionId: parcialId })}
+                    campos={{ grado, grupo, carrera, materiaClave, evaluacionId: parcialId }}
+                  />
+                </div>
+              )}
               <div className="flex flex-col gap-1">
                 {mensajeDescarga && (
                   <p className="text-xs font-semibold text-[var(--oc-text)]" role="status">
@@ -658,6 +681,19 @@ export function AsistenciasPanel({
                 ? "Generando…"
                 : "Descargar plantilla de materia (calificaciones)"}
             </PillButton>
+            {grado && grupo && materiaClave && (
+              <div className="flex flex-wrap items-center gap-1">
+                <EditorExcel
+                  etiqueta="Editar calificaciones en la web"
+                  titulo={`Calificaciones · ${materiaSeleccionada?.nombre ?? materiaClave} · ${grado}${grupo}`}
+                  className="rounded-full border border-[var(--oc-border)] bg-[var(--oc-input)] px-4 py-2 text-[11px] font-extrabold uppercase tracking-wide text-[var(--oc-text)] transition hover:brightness-110 disabled:opacity-60"
+                  abrir={() => actionAbrirExcelCalificaciones({ grado, grupo, carrera, materiaClave })}
+                  guardar={actionGuardarExcelCalificaciones}
+                  bajarGuardado={() => actionBajarExcelCalificaciones({ grado, grupo, carrera, materiaClave })}
+                  campos={{ grado, grupo, carrera, materiaClave }}
+                />
+              </div>
+            )}
             {mensajeDescargaMateria && (
               <p className="text-xs font-semibold text-[var(--oc-text)]" role="status">
                 {mensajeDescargaMateria}

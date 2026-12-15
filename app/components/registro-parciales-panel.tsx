@@ -21,6 +21,8 @@ import {
   actionPrevisualizarRegistro,
   actionUltimasCargasRegistro,
 } from "@/app/actions/registro-parciales";
+import { actionAbrirExcelLibro, actionBajarExcelLibro, actionGuardarExcelLibro } from "@/app/actions/editor-excel";
+import EditorExcel from "@/app/components/editor-excel";
 import { SelectorArchivo } from "@/app/components/ui/selector-archivo";
 import type { HojaPrevia, Previsualizacion, UltimasCargas } from "@/lib/escolar/administracion/registro-parciales";
 import type { CeldaLibro, HojaLibro } from "@/lib/escolar/administracion/registro-parciales-puro";
@@ -169,6 +171,25 @@ export function RegistroParcialesPanel() {
           <li>Una celda vacía no borra nada: la calificación anterior se queda.</li>
           <li>Revisar no guarda nada. Cada hoja se carga aparte, con su botón.</li>
         </ul>
+      </section>
+
+      {/* PROMPT AI: el libro en una hoja de cálculo dentro de la web. Guardar
+          solo guarda la copia de trabajo; cargarla o publicarla sigue siendo
+          subirla arriba. */}
+      <section className={CLASE_CAJA}>
+        <p className={CLASE_TITULO}>Editar el libro en la web</p>
+        <p className={`mb-3 ${CLASE_TEXTO}`}>
+          Abre el libro del ciclo (tu copia guardada o, si aún no hay, el libro publicado) como en Excel. «Guardar» solo
+          guarda la copia: para cargar sus calificaciones o publicarlo, bájala y súbela arriba.
+        </p>
+        <EditorExcel
+          etiqueta="Editar el libro en la web"
+          titulo="Registro de calificaciones (libro de SISEMS)"
+          className={CLASE_BOTON_PRINCIPAL}
+          abrir={actionAbrirExcelLibro}
+          guardar={actionGuardarExcelLibro}
+          bajarGuardado={actionBajarExcelLibro}
+        />
       </section>
 
       {leyendo && <p className={CLASE_TEXTO}>Leyendo y revisando el libro…</p>}

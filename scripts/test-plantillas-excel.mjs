@@ -235,7 +235,7 @@ async function pruebasPuras() {
   };
   recorrer(path.join(raiz, "app"));
   recorrer(path.join(raiz, "lib"));
-  const prohibido = /from\s+["'](exceljs|jszip|@\/lib\/escolar\/excel-vista\/(leer-xlsx|escribir-xlsx|excel-vista))["']/;
+  const prohibido = /from\s+["'](exceljs|jszip|@\/lib\/escolar\/excel-vista\/(leer-xlsx|escribir-xlsx|excel-vista|libro-editable|excel-trabajo))["']/;
   const enCliente = archivos.filter((f) => {
     const t = fs.readFileSync(f, "utf8");
     return /^\s*["']use client["']/.test(t) && prohibido.test(t);
@@ -245,8 +245,13 @@ async function pruebasPuras() {
     .filter((f) => /from\s+["']exceljs["']/.test(fs.readFileSync(f, "utf8")))
     .map((f) => path.relative(raiz, f).replace(/\\/g, "/"))
     .sort();
-  eq(usanExceljs, ["lib/escolar/excel-vista/escribir-xlsx.ts", "lib/escolar/excel-vista/leer-xlsx.ts"], "solo dos archivos importan exceljs");
-  ok("los dos son server-only", usanExceljs.every((f) => /^import "server-only";/m.test(fs.readFileSync(path.join(raiz, f), "utf8"))));
+  // PROMPT AI: `libro-editable.ts` (el .xlsx ↔ el editor web) es el tercero.
+  eq(
+    usanExceljs,
+    ["lib/escolar/excel-vista/escribir-xlsx.ts", "lib/escolar/excel-vista/leer-xlsx.ts", "lib/escolar/excel-vista/libro-editable.ts"],
+    "solo tres archivos importan exceljs",
+  );
+  ok("los tres son server-only", usanExceljs.every((f) => /^import "server-only";/m.test(fs.readFileSync(path.join(raiz, f), "utf8"))));
   ok("ninguna pieza dibuja con dangerouslySetInnerHTML", !fs.existsSync(path.join(raiz, "app/components/hoja-excel.tsx")) || !/dangerouslySetInnerHTML/.test(fs.readFileSync(path.join(raiz, "app/components/hoja-excel.tsx"), "utf8")));
 
   console.log("\n5b) Parte D: el cableado de bajadas, subidas y navegación");

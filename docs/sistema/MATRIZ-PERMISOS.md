@@ -210,7 +210,7 @@ Leyenda de celdas — **esta notación es normativa**, la matriz implementada se
 ## 5. Inventario completo
 
 <!-- INVENTARIO:INICIO -->
-Generado por `npm run gen:matriz` — **no editar a mano**. 249 Server Actions.
+Generado por `npm run gen:matriz` — **no editar a mano**. 260 Server Actions.
 
 ### `actividades.ts`
 
@@ -391,6 +391,22 @@ Generado por `npm run gen:matriz` — **no editar a mano**. 249 Server Actions.
 | `actionQuitarPermiso` | exigir: documento.asignar_permisos | `documento.asignar_permisos` |
 | `actionListarProfesoresPermisos` | exigir: documento.asignar_permisos | `documento.asignar_permisos` |
 | `actionTieneAccesoDocumentos` | exigir: documento.ver | `documento.ver` |
+
+### `editor-excel.ts`
+
+| Action | Guardia hoy | Capacidad |
+|---|---|---|
+| `actionAbrirExcelPlantilla` | exigir: plantilla.editar_materia | `plantilla.editar_materia` |
+| `actionGuardarExcelPlantilla` | exigir: plantilla.editar_materia | `plantilla.editar_materia` |
+| `actionAbrirExcelCalificaciones` | exigir: materia.descargar_plantilla | `materia.descargar_plantilla` |
+| `actionGuardarExcelCalificaciones` | exigir: materia.descargar_plantilla | `materia.descargar_plantilla` |
+| `actionBajarExcelCalificaciones` | exigir: materia.descargar_plantilla | `materia.descargar_plantilla` |
+| `actionAbrirExcelAsistencia` | exigir: asistencia.subir | `asistencia.subir` |
+| `actionGuardarExcelAsistencia` | exigir: asistencia.subir | `asistencia.subir` |
+| `actionBajarExcelAsistencia` | exigir: asistencia.subir | `asistencia.subir` |
+| `actionAbrirExcelLibro` | exigir: registro_parciales.cargar | `registro_parciales.cargar` |
+| `actionGuardarExcelLibro` | exigir: registro_parciales.cargar | `registro_parciales.cargar` |
+| `actionBajarExcelLibro` | exigir: registro_parciales.cargar | `registro_parciales.cargar` |
 
 ### `escolar.ts`
 

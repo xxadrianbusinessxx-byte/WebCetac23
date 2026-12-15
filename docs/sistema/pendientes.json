@@ -559,6 +559,17 @@
       "doc": "docs/historial/prompts/PROMPT_AH_PLANTILLAS_EXCEL.md",
       "revisado": "2026-12-15",
       "estado": "abierto"
+    },
+    {
+      "id": "editor-excel-sesion",
+      "titulo": "Editor de Excel en la web: probar con sesión (abrir, editar celdas, guardar)",
+      "detalle": "PROMPT AI (2026-12-15). Hoja de cálculo Univer dentro de la web; «Guardar» SOLO guarda el archivo (decisión del responsable): la plantilla queda como borrador de su nivel y calificaciones, asistencia y libro de SISEMS como copia de trabajo en Storage (trabajo/…, bucket excels-vista); cargar los datos o publicar siguen siendo pasos aparte. Sin SQL. Probado en local con un libro de prueba (abrir, editar, recalcular fórmula, negrita, guardar y releer con ExcelJS) y con el libro real de SISEMS sin sesión (guardar sin cambios = 0 celdas). Falta con sesión: Carga por Excel › Plantillas y Materias › Plantilla del alumno (Editar en la web → Guardar → queda borrador); Materias › Asistencia (Editar en la web de la asistencia del parcial y de calificaciones de la materia, Guardar, Bajar lo guardado y subirlo por el camino de siempre); Registro de parciales › Editar el libro en la web (necesita un libro ya publicado o una copia guardada). Revisar también en celular: Univer es de escritorio.",
+      "riesgo": "medio",
+      "quien": "persona — sesiones de directivo o administración y de profesor",
+      "verificar": "node scripts/test-editor-excel.mjs",
+      "doc": "docs/historial/informes/INFORME-PROMPT-AI-EDITOR-EXCEL.md",
+      "revisado": "2026-12-15",
+      "estado": "abierto"
     }
   ]
 }
