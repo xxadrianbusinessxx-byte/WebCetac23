@@ -82,3 +82,52 @@ Veredicto: **cumple**.
 - **El SQL no se ha ejecutado nunca.** Al aplicarlo hay que verificar con `select` de solo lectura: la tabla con RLS y 0 políticas, los CHECK, la columna generada, la UNIQUE y las dos funciones sin `execute` para anon ni authenticated. Y probar las RPC dentro de una transacción con `rollback`: conflicto con `p_base` viejo, publicar sin borrador y alcance `materia` en una vista que no es `calificaciones`.
 - Que `on conflict (clave, estado)` infiera bien la UNIQUE con columna generada (Postgres lo admite; no se ha visto en esta base).
 - Nada con sesión: no hay pantallas todavía (Partes C y D).
+
+## Partes B, C y D — modelo, renderizador y editor (2026-12-11 → 2026-12-15)
+
+### 1. Qué se hizo
+
+- **B** (`d138e4c`): `plantilla-vista-puro.ts` (forma, catálogo cerrado, validación, precedencia, interpolación, estilos, `autorizarEdicionPlantilla`), `plantillas-predeterminadas-puro.ts` (lo de hoy + datos de ejemplo), `editor-plantilla-puro.ts` (reductor), I/O `plantilla-vista.ts` (tabla ausente tolerada; `40001`/`23505` → conflicto; `base` como texto), 7 actions en `app/actions/plantilla-vista.ts`, esquemas, caché `plantillas` (60 s), `duenoActivo` exportado, suite `test-plantilla-vista.mjs`, línea nueva en el diag, ORDEN §1b, MATRIZ-PERMISOS.
+- **C** (`bc080dc`): `render-hoja`, `render-panel` y los bloques de documento, calificaciones y asistencia. Las cuatro vistas se dibujan desde la plantilla que viaja en su respuesta (`Promise.all` con los datos). `calendario-asistencia-alumno.tsx` bajó de 738 a 565 líneas y `contenido-alumno-oceano.tsx` de 781 a 764.
+- **D** (`998b411`): editor a pantalla completa (lienzos de hoja y panel, lista, inspector, barra), botón «Editar plantilla» con `import()` dinámico y el corte de 1024 px, la pieza del profesor «Materias › Plantilla del alumno», y la navegación.
+
+### 2. Quién lo ejecutó y qué pudo / no pudo hacer
+
+- **El implementador del taller** (OpenCode + GLM-5.3 Flash por NIM gratuito, en un worktree propio sin `.env`, con lectura de `docs/historial/` vetada) escribió B y C completas y casi toda la D. Tardó unas 3 h repartidas en 4 corridas: las dos primeras se cortaron por un fallo del taller (en modo sin ventana, un permiso «preguntar» terminaba la corrida), ya corregido. Primera corrida: 39 pasos, 360 k tokens de entrada.
+- **Claude** detuvo al agente a pedido del responsable («terminala tu no el modelo»), cerró la D y revisó las tres partes.
+- Ninguno de los dos tuvo credenciales: no se corrió nada contra la base desde el espacio.
+
+### 3. Cómo se ejecutó y se midió
+
+- **Diag antes** (2026-12-11, por Claude fuera del espacio): `plantillas_vista` no existe (SQL sin aplicar) · 16 materias con dueño activo. Las cifras no cambian porque no se escribió nada en la base.
+- La suite `test-plantilla-vista.mjs` da 137 pasadas y 0 fallidas. Las suites `test-boleta`, `test-registro-parciales`, `test-rediseno-oceano`, `test-permisos` y `test-orden` pasan.
+- `npm run test:ci` **completo, con `build`, en el repo real después de unir: verde** (76/76 suites). En el espacio, el `build` no corre porque Turbopack rechaza el enlace de `node_modules`.
+
+### 4. Normas respetadas (CONTRATO §2)
+
+Lógica en módulos puros y en el I/O de `lib/`; las actions solo hacen exigir → `leerEntrada` → autorizar → delegar, sin `.from()`. Cambio aditivo: sin SQL y sin tocar `supabase/` ni `lib/auth/`. Sin `dangerouslySetInnerHTML`, sin dependencias nuevas y sin archivos de más de 1000 líneas. El servidor vuelve a validar y a autorizar con `duenoActivo` en cada action.
+
+### 5. ¿Sigue la filosofía y la arquitectura?
+
+Sí. Una sola fuente de verdad para el diseño (`plantillas_vista` + predeterminadas en el puro); los datos siguen saliendo de las mismas funciones (`armarBoleta`, `registro-parciales-puro`, asistencia y calificaciones no se tocaron). El botón se gobierna con la misma `puede()` que el servidor.
+
+### 6. Desviaciones y decisiones propias
+
+Correcciones de Claude a lo que entregó el agente en la D:
+
+1. El inspector no compilaba (`Campo` sin definir). Se le dio el nombre `CampoInspector`, porque `Campo` ya existía en otro archivo y C11 subía.
+2. El botón decía «Diseñar la boleta / el registro / la asistencia». Ahora dice **«Editar plantilla»**, como en la decisión 9. En la pieza del profesor dice «Diseñar».
+3. En el panel, la vista previa usaba siempre los datos de ejemplo. Ahora usa **los mismos datos** que la vista mostraba (`dibujarVistaPrevia`), sin las acciones de justificar y anular.
+4. Faltaba que directivo y Administración eligieran **«Toda la escuela» / «Solo esta materia»** en calificaciones. Ya está en el editor.
+5. Pieza del profesor: se añadió el **aviso antes de pisar borradores** al copiar y el texto exacto para quien no tiene materias.
+6. Aviso de pantalla chica con el texto de la decisión 9. Si falla el `import()` del editor, ahora sale un mensaje en vez de quedar en «Abriendo…».
+7. `ESTADO-ACTUAL.md`: la línea de plantillas se compensó compactando §5b (roster y tutores), como pedía la Parte A. El arranque queda en **10,478 / 10,500**.
+8. Las actions usan `plantilla.editar_materia` como puerta común. El alcance `plantel` lo exige `autorizarEdicionPlantilla` con `plantilla.editar`. El efecto es el del prompt, pero la puerta del plantel vive en el puro y no en `exigir`.
+
+### 7. Lo no verificado
+
+- **El SQL `crear-plantillas-vista.sql` sigue sin aplicar**: nada se ha guardado ni publicado contra la base.
+- Ninguna sesión real de directivo, Administración, profesor, alumno ni tutor.
+- Ninguna prueba del editor con ratón ni con teclado real (arrastre, asas, Ctrl+Z).
+- La comparación visual antes/después de las cuatro vistas (render a HTML) no se hizo. Las suites fijan los textos, pero no el aspecto.
+- Bundle: el editor quedó en su propio chunk, que ningún manifiesto de página de `.next/server/app` carga de entrada (solo lo citan los cargadores del `import()` dinámico). No se midió en el navegador con la sesión de un alumno.
