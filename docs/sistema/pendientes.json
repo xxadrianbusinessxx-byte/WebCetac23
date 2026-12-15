@@ -551,13 +551,13 @@
     },
     {
       "id": "sql-plantillas-vista",
-      "titulo": "Plantillas de vista: aplicar crear-plantillas-vista.sql y verificarlo",
-      "detalle": "PROMPT AG, Parte A (2026-12-11): la tabla plantillas_vista (como máximo un borrador y una publicada por plantilla, con unique (clave, estado)) y las RPC guardar_borrador_plantilla y publicar_plantilla, solo para service_role. Sin aplicar, el código de las Partes B a D usa la plantilla predeterminada (tabla ausente, PGRST205) y nadie puede guardar. Al aplicarlo, verificar con select de solo lectura: la tabla con RLS y 0 políticas, los CHECK de vista, alcance, estado y coherencia, la columna generada clave, la UNIQUE y las dos funciones sin EXECUTE para anon ni authenticated. Después falta lo operativo con sesión: guardar, publicar, descartar y restablecer como directivo, y como profesor dueño de una materia.",
+      "titulo": "Plantillas de vista: probar con sesión (el SQL ya está aplicado)",
+      "detalle": "PROMPT AG, Parte A (2026-12-11): la tabla plantillas_vista (como máximo un borrador y una publicada por plantilla, con unique (clave, estado)) y las RPC guardar_borrador_plantilla y publicar_plantilla, solo para service_role. Sin aplicar, el código de las Partes B a D usa la plantilla predeterminada (tabla ausente, PGRST205) y nadie puede guardar. Al aplicarlo, verificar con select de solo lectura: la tabla con RLS y 0 políticas, los CHECK de vista, alcance, estado y coherencia, la columna generada clave, la UNIQUE y las dos funciones sin EXECUTE para anon ni authenticated. Después falta lo operativo con sesión: guardar, publicar, descartar y restablecer como directivo, y como profesor dueño de una materia. APLICADO 2026-12-15 por Claude con apply_migration, a pedido del responsable: RLS activa con 0 políticas, los 9 constraints, la columna clave generada y las dos funciones solo para service_role (sin security definer). Las RPC se probaron en una transacción deshecha: conflicto 40001 con base vieja o sin borrador, ida y vuelta exacta en milisegundos, publicar borra el borrador, on conflict sobre la UNIQUE con columna generada, materia en boleta → 23514 y sin quien edita → 22023. Diag: 0 filas, 0 claves repetidas, 0 que no validan, 16 materias con dueño activo. Queda la prueba con sesión.",
       "riesgo": "medio",
-      "quien": "persona — aplicar en el SQL Editor (o Claude con apply_migration, si lo pide) y probar con sesión",
+      "quien": "persona — probar con sesión de directivo, Administración, profesor dueño, alumno y tutor",
       "verificar": "node scripts/diag-plantillas-vista.mjs (lo crea la Parte B; hasta entonces, select de solo lectura sobre information_schema y pg_proc)",
       "doc": "supabase/crear-plantillas-vista.sql",
-      "revisado": "2026-12-11",
+      "revisado": "2026-12-15",
       "estado": "abierto"
     },
     {

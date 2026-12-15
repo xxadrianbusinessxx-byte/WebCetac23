@@ -131,3 +131,18 @@ Correcciones de Claude a lo que entregó el agente en la D:
 - Ninguna prueba del editor con ratón ni con teclado real (arrastre, asas, Ctrl+Z).
 - La comparación visual antes/después de las cuatro vistas (render a HTML) no se hizo. Las suites fijan los textos, pero no el aspecto.
 - Bundle: el editor quedó en su propio chunk, que ningún manifiesto de página de `.next/server/app` carga de entrada (solo lo citan los cargadores del `import()` dinámico). No se midió en el navegador con la sesión de un alumno.
+
+## Aplicación del SQL (2026-12-15)
+
+Claude lo aplicó con `apply_migration` («aplicalo tu», el responsable). Verificación de solo lectura: RLS activa con 0 políticas, los 9 constraints, `clave` generada y las dos funciones solo para `service_role`. Las RPC se probaron en una transacción que termina en excepción, así que no quedó nada escrito. Resultados de las 9 pruebas:
+
+- **Conflictos `40001`:** saltan al guardar con base nula cuando ya hay borrador, al publicar con una base vieja y al publicar sin borrador.
+- **Ida y vuelta en milisegundos:** guardar con la base que devolvió la base funciona.
+- **Publicar:** borra el borrador.
+- **Segunda publicación:** el `on conflict` sobre la UNIQUE con columna generada deja una sola fila.
+- **Alcance `materia` en `boleta`:** lo rechaza el CHECK (`23514`).
+- **Sin quien edita:** responde `22023`.
+
+Esto cierra dos puntos de «lo no verificado» de la Parte A: el SQL ya se ejecutó y el `on conflict` sí infiere la UNIQUE.
+
+El diagnóstico después da 0 filas, 0 claves repetidas, 0 plantillas que no validan y 16 materias con dueño activo. Lo que sigue sin verificar es todo lo que necesita sesión (Partes B–D, §7).
