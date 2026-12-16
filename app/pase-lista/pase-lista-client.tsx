@@ -17,7 +17,9 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { correComoApp } from "./instalacion-cliente";
 import { actionPaqueteDelDia, actionSubirPaseLista } from "@/app/actions/pase-lista";
 import type { PaqueteDelDia } from "@/lib/escolar/asistencia/pase-lista";
+import { lotesReemplazados, paqueteConSubida } from "@/lib/escolar/asistencia/sesion-escaneo-puro";
 import {
+  borrarBorrador,
   guardarLote,
   guardarPaquete,
   leerPaquete,
@@ -48,6 +50,10 @@ async function intentarSubir(lote: LoteLocal): Promise<string> {
     });
     if (r.ok) {
       await quitarLote(lote.loteId);
+      // El bloque queda con su lista en el paquete guardado: «Continuar
+      // escaneo» la ve aunque no se descargue otro paquete.
+      const guardado = await leerPaquete();
+      if (guardado) await guardarPaquete(paqueteConSubida(guardado, lote));
       const s = r.resumen;
       return `Subido: ${s.presentes} presentes · ${s.faltas} faltas${s.fueraDeEscuela ? ` · ${s.fueraDeEscuela} fuera de escuela` : ""}.`;
     }
@@ -149,7 +155,13 @@ export function PaseListaClient({
       mensaje: null,
     };
     await guardarLote(lote); // primero al teléfono: nada se pierde si se corta
+    await borrarBorrador(); // el escaneo ya vive en la cola: deja de ser borrador
+    // Un pase nuevo del mismo bloque sustituye al que aún no subía (lo lleva
+    // dentro si se continuó, o lo reemplaza si se empezó de cero).
+    for (const id of lotesReemplazados(await listarCola(), lote)) await quitarLote(id);
     const texto = await intentarSubir(lote);
+    const guardado = await leerPaquete();
+    if (guardado) setPaquete(guardado);
     setVersionCola((v) => v + 1);
     setVersionPaquete((v) => v + 1);
     return texto;
@@ -211,7 +223,7 @@ export function PaseListaClient({
             <p className="text-[10px] font-semibold text-[var(--oc-muted)]">
               Datos del {new Date(paquete.generadoEn).toLocaleString("es-MX")} · ciclo {paquete.ciclo}
             </p>
-            <PasarListaApp key={paquete.generadoEn} paquete={paquete} onSubir={subir} />
+            <PasarListaApp key={paquete.generadoEn} paquete={paquete} cola={cola} onSubir={subir} />
           </>
         ) : (
           <p className="rounded-2xl bg-[var(--oc-surface)] p-4 text-sm font-semibold text-[var(--oc-muted)]">

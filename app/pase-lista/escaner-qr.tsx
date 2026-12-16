@@ -27,6 +27,7 @@ const COLOR: Record<TipoLectura, string> = {
   nuevo: "#3DD9C7",
   regreso: "#B48CFF",
   repetido: "#7FB3FF",
+  ya_estaba: "#7FB3FF",
   otro_grupo: "#FFB020",
   desconocido: "#FF5C5C",
 };

@@ -4,25 +4,37 @@
  * pasar-lista-app.tsx — el pase de lista de un bloque (PROMPT AE, Parte E2):
  * elegir → Iniciar escaneo → Terminar escaneo → revisar faltantes → Subir.
  *
+ * Si la clase ya tenía lista, se puede «Continuar escaneo» (arranca contando a
+ * los que ya estaban) o «Empezar de cero» (reemplaza). El escaneo en curso se
+ * guarda en el teléfono a cada lectura: si la app se cierra o se cambia de
+ * pestaña, al volver se ofrece «Retomar escaneo».
+ *
  * Todo lo que se decide (qué es cada QR, quién falta, qué se sube, qué días y
  * bloques se ofrecen) vive en `sesion-escaneo-puro.ts`. Aquí solo hay estado de
  * pantalla. La subida la hace quien monta este componente (`onSubir`): guarda
  * en la cola local y sube si hay red.
  */
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PaqueteDelDia } from "@/lib/escolar/asistencia/pase-lista";
 import {
   ESTADO_INICIAL,
+  bloquesConLista,
   bloquesDeFecha,
+  borradorVigente,
   cargaDeSubida,
+  estadoContinuando,
   fechasDisponibles,
   indicePorClave,
+  presentesPrevios,
   registrarLectura,
   resumenEscaneo,
+  type BorradorEscaneo,
   type DecisionFaltante,
   type EstadoEscaneo,
   type Lectura,
+  type LotePase,
 } from "@/lib/escolar/asistencia/sesion-escaneo-puro";
+import { borrarBorrador, guardarBorrador, leerBorrador } from "./almacen-local";
 import { EscanerQr } from "./escaner-qr";
 
 const BOTON_PRINCIPAL =
@@ -47,9 +59,12 @@ const horaLocal = () => new Date().toTimeString().slice(0, 5);
 
 export function PasarListaApp({
   paquete,
+  cola,
   onSubir,
 }: {
   paquete: PaqueteDelDia;
+  /** Lo que aún no sube: cuenta como lista ya pasada de su bloque. */
+  cola: readonly LotePase[];
   onSubir: (p: PedidoSubida) => Promise<string>;
 }) {
   const hoy = hoyLocal();
@@ -64,7 +79,7 @@ export function PasarListaApp({
   const { bloques, sugerido } = materia ? bloquesDeFecha(materia.bloquesPorDia, fecha, horaLocal(), hoy) : { bloques: [], sugerido: 1 };
   const [bloqueElegido, setBloque] = useState<number | null>(null);
   const bloque = bloqueElegido && bloqueElegido <= bloques.length ? bloqueElegido : sugerido;
-  const yaRegistrados = materia ? (paquete.registrados[`${materia.grupoMateriaId}|${fecha}`] ?? []) : [];
+  const yaRegistrados = materia ? bloquesConLista(paquete.registrados, cola, materia.grupoMateriaId, fecha) : [];
 
   const [fase, setFase] = useState<"elegir" | "escaneando" | "revisar">("elegir");
   const [estado, setEstado] = useState<EstadoEscaneo>(ESTADO_INICIAL);
@@ -79,6 +94,40 @@ export function PasarListaApp({
 
   const indice = useMemo(() => indicePorClave(paquete.alumnos), [paquete.alumnos]);
   const resumen = materia ? resumenEscaneo(estado, paquete.alumnos, materia.grupoId) : null;
+  // Con quiénes arrancaría «Continuar escaneo» en la clase elegida.
+  const previos = materia ? presentesPrevios(paquete.presentesPorBloque, cola, materia.grupoMateriaId, fecha, bloque) : null;
+  const inicioContinuando = materia && previos ? estadoContinuando(previos.claves, indice, materia.grupoId) : ESTADO_INICIAL;
+
+  // Escaneo sin terminar guardado en el teléfono.
+  const [borrador, setBorrador] = useState<BorradorEscaneo | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    void leerBorrador()
+      .then((x) => {
+        const b = borradorVigente(x, paquete.materias, paquete.diasClase, hoyLocal());
+        if (!vivo) return;
+        if (b) setBorrador(b);
+        else if (x) void borrarBorrador();
+      })
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [paquete.materias, paquete.diasClase]);
+
+  // Mientras se escanea o revisa, cada cambio queda en el teléfono.
+  useEffect(() => {
+    if (fase === "elegir" || !materia) return;
+    void guardarBorrador({
+      grupoMateriaId: materia.grupoMateriaId,
+      fecha,
+      bloque,
+      fase,
+      estado,
+      decisiones: [...decisiones],
+      guardadoEn: new Date().toISOString(),
+    }).catch(() => undefined);
+  }, [fase, materia, fecha, bloque, estado, decisiones]);
 
   function onLectura(texto: string): Lectura {
     if (!materia) return { tipo: "desconocido", clave: texto, nombre: null, grupo: null };
@@ -99,12 +148,42 @@ export function PasarListaApp({
     setManual("");
   }
 
-  function reiniciar() {
-    estadoRef.current = ESTADO_INICIAL;
-    setEstado(ESTADO_INICIAL);
+  function reiniciar(inicial: EstadoEscaneo = ESTADO_INICIAL) {
+    estadoRef.current = inicial;
+    setEstado(inicial);
     setUltimas([]);
     setDecisiones(new Map());
     setMensaje(null);
+  }
+
+  /** «Continuar escaneo» arranca con los que ya estaban; «Empezar de cero», vacío. */
+  function iniciar(continuar: boolean) {
+    reiniciar(continuar ? inicioContinuando : ESTADO_INICIAL);
+    setBorrador(null);
+    setFase("escaneando");
+  }
+
+  function retomar(b: BorradorEscaneo) {
+    setGmId(b.grupoMateriaId);
+    setFecha(b.fecha);
+    setBloque(b.bloque);
+    reiniciar(b.estado);
+    setDecisiones(new Map(b.decisiones));
+    setBorrador(null);
+    setFase(b.fase);
+  }
+
+  function descartarBorrador() {
+    if (!window.confirm("¿Descartar el escaneo sin terminar? Lo escaneado no se subirá.")) return;
+    setBorrador(null);
+    void borrarBorrador();
+  }
+
+  function cancelarEscaneo() {
+    if (!window.confirm("¿Cancelar este escaneo? Lo escaneado no se subirá.")) return;
+    void borrarBorrador();
+    reiniciar();
+    setFase("elegir");
   }
 
   async function subir() {
@@ -137,6 +216,21 @@ export function PasarListaApp({
     return (
       <div className="flex flex-col gap-3">
         {mensaje && <p className="rounded-xl bg-[var(--oc-surface)] px-3 py-2 text-sm font-bold text-[var(--oc-text)]">{mensaje}</p>}
+        {borrador && (
+          <div className="flex flex-col gap-2 rounded-2xl border border-[var(--oc-mint)] bg-[var(--oc-surface)] p-3">
+            <p className="text-sm font-extrabold text-[var(--oc-text)]">Tienes un escaneo sin terminar</p>
+            <p className="text-xs font-bold text-[var(--oc-muted)]">
+              {(() => {
+                const m = paquete.materias.find((x) => x.grupoMateriaId === borrador.grupoMateriaId);
+                return `${m?.grupo ?? ""} · ${m?.materia ?? ""} · ${borrador.fecha} · ${borrador.bloque}.ª clase · ${borrador.estado.presentes.length} presentes`;
+              })()}
+            </p>
+            <div className="flex gap-2">
+              <button type="button" className={BOTON_PRINCIPAL} onClick={() => retomar(borrador)}>Retomar escaneo</button>
+              <button type="button" className={BOTON} onClick={descartarBorrador}>Descartar</button>
+            </div>
+          </div>
+        )}
         <label className="text-[11px] font-extrabold uppercase tracking-wide text-[var(--oc-muted)]">Materia</label>
         <select className={SELECT} value={gmId} onChange={(e) => { setGmId(e.target.value); setFecha(null); setBloque(null); }}>
           {paquete.materias.map((m) => (
@@ -165,13 +259,29 @@ export function PasarListaApp({
               ))}
             </div>
             {yaRegistrados.includes(bloque) && (
-              <p className="text-xs font-bold text-[var(--oc-alert-text)]">Ya pasaste lista en esta clase; si lo haces otra vez, se reemplaza.</p>
+              <p className="text-xs font-bold text-[var(--oc-alert-text)]">
+                {inicioContinuando.presentes.length > 0
+                  ? `Ya pasaste lista en esta clase${previos?.fuente === "pendiente" ? " (aún sin subir)" : ""}: ${inicioContinuando.presentes.length} presentes. Continúa para escanear solo a los que faltan, o empieza de cero para reemplazarla.`
+                  : "Ya pasaste lista en esta clase; si lo haces otra vez, se reemplaza."}
+              </p>
             )}
           </>
         )}
-        <button type="button" className={BOTON_PRINCIPAL} disabled={!fecha || bloques.length === 0} onClick={() => { reiniciar(); setFase("escaneando"); }}>
-          Iniciar escaneo
-        </button>
+        {yaRegistrados.includes(bloque) && inicioContinuando.presentes.length > 0 ? (
+          <div className="flex flex-col gap-2">
+            <button type="button" className={BOTON_PRINCIPAL} disabled={!fecha || bloques.length === 0} onClick={() => iniciar(true)}>
+              Continuar escaneo ({inicioContinuando.presentes.length} ya presentes)
+            </button>
+            <button type="button" className={BOTON} disabled={!fecha || bloques.length === 0}
+              onClick={() => { if (window.confirm("¿Empezar de cero? Al subir, esta lista reemplaza a la anterior.")) iniciar(false); }}>
+              Empezar de cero
+            </button>
+          </div>
+        ) : (
+          <button type="button" className={BOTON_PRINCIPAL} disabled={!fecha || bloques.length === 0} onClick={() => iniciar(false)}>
+            Iniciar escaneo
+          </button>
+        )}
       </div>
     );
   }
@@ -190,6 +300,7 @@ export function PasarListaApp({
             <li key={l.clave} className="text-xs font-bold text-[var(--oc-text)]">
               {l.tipo === "nuevo" && `✓ ${l.nombre}`}
               {l.tipo === "regreso" && `✓ ${l.nombre} (estaba fuera de escuela)`}
+              {l.tipo === "ya_estaba" && `✓ ${l.nombre} (ya estaba en la lista)`}
               {l.tipo === "otro_grupo" && `⚠ ${l.nombre} no es de este grupo (${l.grupo})`}
               {l.tipo === "desconocido" && "✗ QR no reconocido"}
             </li>
@@ -201,7 +312,10 @@ export function PasarListaApp({
           <button type="button" className={BOTON} onClick={capturarManual}>Agregar</button>
         </div>
         {mensaje && <p className="text-xs font-bold text-[var(--oc-alert-text)]">{mensaje}</p>}
-        <button type="button" className={BOTON_PRINCIPAL} onClick={() => setFase("revisar")}>Terminar escaneo</button>
+        <div className="flex gap-2">
+          <button type="button" className={BOTON} onClick={cancelarEscaneo}>Cancelar</button>
+          <button type="button" className={`${BOTON_PRINCIPAL} flex-1`} onClick={() => setFase("revisar")}>Terminar escaneo</button>
+        </div>
       </div>
     );
   }
@@ -213,6 +327,11 @@ export function PasarListaApp({
       <p className="text-sm font-extrabold text-[var(--oc-text)]">
         {materia?.grupo} · {bloque}.ª clase · {fecha}: vinieron {r.presentes.length} de {r.totalGrupo}
       </p>
+      {estado.deAntes.length > 0 && (
+        <p className="text-xs font-bold text-[var(--oc-muted)]">
+          {estado.deAntes.length} ya estaban en la lista · {estado.presentes.filter((c) => !estado.deAntes.includes(c)).length} en este escaneo.
+        </p>
+      )}
       {r.regresaron.length > 0 && (
         <p className="rounded-xl bg-[var(--oc-surface)] px-3 py-2 text-xs font-bold text-[var(--oc-text)]">
           Regresaron (estaban fuera de escuela): {r.regresaron.map((a) => a.nombre).join(", ")}. Avisa a Administración para quitar la marca.

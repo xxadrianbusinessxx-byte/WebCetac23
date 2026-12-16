@@ -122,6 +122,11 @@ const DIAS_JS = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes",
 
 // ── Horario ────────────────────────────────────────────────────────────────
 
+/** Clave de UN pase de lista (materia, día, bloque): la misma en el servidor y en el celular. */
+export function clavePase(grupoMateriaId: string, fecha: string, bloque: number): string {
+  return `${grupoMateriaId}|${fecha}|${bloque}`;
+}
+
 /** Día de la semana (sin acentos) de una fecha YYYY-MM-DD, sin zona horaria. */
 export function diaSemanaDeFecha(fecha: string): string {
   const [a, m, d] = fecha.slice(0, 10).split("-").map(Number);

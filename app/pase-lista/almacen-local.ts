@@ -5,11 +5,14 @@
  *   · `paquete` — el paquete del día tal como lo da el servidor (sin CURPs).
  *   · `cola`    — los pases de lista por subir. Cada uno lleva su `loteId`, así
  *                 que reintentar después no duplica nada.
+ *   · `escaneo` — el escaneo sin terminar (uno), para retomarlo si la app se
+ *                 cierra o se cambia de pestaña a medio pase.
  *
  * Solo lo usa esta ruta; corre solo en el navegador.
  */
 import { openDB, type IDBPDatabase } from "idb";
 import type { PaqueteDelDia } from "@/lib/escolar/asistencia/pase-lista";
+import type { BorradorEscaneo } from "@/lib/escolar/asistencia/sesion-escaneo-puro";
 
 export type EstadoLote = "pendiente" | "conflicto" | "error";
 
@@ -32,10 +35,13 @@ const NOMBRE_DB = "cetac-pase-lista";
 let db: Promise<IDBPDatabase> | null = null;
 
 function abrir(): Promise<IDBPDatabase> {
-  db ??= openDB(NOMBRE_DB, 1, {
-    upgrade(base) {
-      base.createObjectStore("paquete");
-      base.createObjectStore("cola", { keyPath: "loteId" });
+  db ??= openDB(NOMBRE_DB, 2, {
+    upgrade(base, versionAnterior) {
+      if (versionAnterior < 1) {
+        base.createObjectStore("paquete");
+        base.createObjectStore("cola", { keyPath: "loteId" });
+      }
+      if (versionAnterior < 2) base.createObjectStore("escaneo");
     },
   });
   return db;
@@ -60,4 +66,17 @@ export async function listarCola(): Promise<LoteLocal[]> {
 
 export async function quitarLote(loteId: string): Promise<void> {
   await (await abrir()).delete("cola", loteId);
+}
+
+/** El escaneo sin terminar. Se valida al leerlo (`borradorVigente`): aquí es crudo. */
+export async function guardarBorrador(b: BorradorEscaneo): Promise<void> {
+  await (await abrir()).put("escaneo", b, "actual");
+}
+
+export async function leerBorrador(): Promise<unknown> {
+  return (await (await abrir()).get("escaneo", "actual")) ?? null;
+}
+
+export async function borrarBorrador(): Promise<void> {
+  await (await abrir()).delete("escaneo", "actual");
 }

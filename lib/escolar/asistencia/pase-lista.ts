@@ -43,6 +43,7 @@ import { hoyEnElPlantel } from "../administracion/hora-plantel-puro.ts";
 import {
   bloquesDeMateriaEnDia,
   bloquesDeMateriaPorDia,
+  clavePase,
   hayConflictoConExcel,
   planPaseLista,
   validarDiaPaseLista,
@@ -83,6 +84,12 @@ export type PaqueteDelDia = {
   alumnos: AlumnoPaquete[];
   /** Bloques ya registrados con QR: `grupoMateriaId|fecha` → [bloques]. */
   registrados: Record<string, number[]>;
+  /**
+   * Quiénes quedaron PRESENTES en cada bloque ya registrado:
+   * `grupoMateriaId|fecha|bloque` → claves QR (nunca CURPs). Con esto «Continuar
+   * escaneo» arranca contando a los que ya estaban.
+   */
+  presentesPorBloque: Record<string, string[]>;
 };
 
 export type EntradaSubida = {
@@ -179,6 +186,9 @@ async function materiasDeGrupoMaterias(
 
 // ── Paquete del día ────────────────────────────────────────────────────────
 
+/** Filas por página al leer los bloques ya registrados (tope de PostgREST: 1000). */
+const TAMANO_PAGINA_BLOQUES = 1000;
+
 export async function paqueteDelDia(
   supabase: SupabaseClient,
   profesorId: number,
@@ -250,19 +260,42 @@ export async function paqueteDelDia(
     .sort();
 
   const registrados: Record<string, number[]> = {};
+  const presentesPorBloque: Record<string, string[]> = {};
   if (materias.length) {
-    const { data } = await supabase
-      .from(TABLA_ASISTENCIA_BLOQUES)
-      .select("grupo_materia_id, fecha, bloque")
-      .in("grupo_materia_id", materias.map((m) => m.grupoMateriaId))
-      .gte("fecha", diasClase[0] ?? "1900-01-01")
-      .limit(20000);
-    for (const r of (data ?? []) as { grupo_materia_id: string; fecha: string; bloque: number }[]) {
-      const k = `${r.grupo_materia_id}|${r.fecha}`;
-      const lista = (registrados[k] ??= []);
-      if (!lista.includes(r.bloque)) lista.push(r.bloque);
+    // Paginado: una lista de presentes recortada haría que «Continuar escaneo»
+    // diera por ausente a quien sí vino. Si una página falla, no se manda
+    // ninguna lista de presentes (la app ofrece solo reemplazar).
+    let lecturaCompleta = true;
+    for (let desde = 0; ; desde += TAMANO_PAGINA_BLOQUES) {
+      const { data, error } = await supabase
+        .from(TABLA_ASISTENCIA_BLOQUES)
+        .select("grupo_materia_id, fecha, bloque, curp, presente")
+        .in("grupo_materia_id", materias.map((m) => m.grupoMateriaId))
+        .gte("fecha", diasClase[0] ?? "1900-01-01")
+        .order("fecha")
+        .order("grupo_materia_id")
+        .order("bloque")
+        .order("curp")
+        .range(desde, desde + TAMANO_PAGINA_BLOQUES - 1);
+      if (error) {
+        lecturaCompleta = false;
+        break;
+      }
+      const filas = (data ?? []) as { grupo_materia_id: string; fecha: string; bloque: number; curp: string; presente: boolean }[];
+      for (const r of filas) {
+        const k = `${r.grupo_materia_id}|${r.fecha}`;
+        const lista = (registrados[k] ??= []);
+        if (!lista.includes(r.bloque)) lista.push(r.bloque);
+        // Al celular viaja la clave QR del presente, nunca su CURP.
+        const kp = clavePase(r.grupo_materia_id, r.fecha, r.bloque);
+        presentesPorBloque[kp] ??= [];
+        const clave = r.presente ? claves.porCurp.get(r.curp) : undefined;
+        if (clave) presentesPorBloque[kp].push(clave);
+      }
+      if (filas.length < TAMANO_PAGINA_BLOQUES) break;
     }
     for (const k of Object.keys(registrados)) registrados[k]!.sort((a, b) => a - b);
+    if (!lecturaCompleta) for (const k of Object.keys(presentesPorBloque)) delete presentesPorBloque[k];
   }
 
   return {
@@ -281,6 +314,7 @@ export async function paqueteDelDia(
       materias,
       alumnos,
       registrados,
+      presentesPorBloque,
     },
   };
 }

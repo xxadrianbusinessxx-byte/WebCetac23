@@ -7,14 +7,17 @@
  *     un fuera de escuela que REGRESÓ o algo DESCONOCIDO (decisión 14);
  *   · el resumen al terminar: presentes, faltantes y fuera de escuela aparte
  *     (decisión 7), y lo que se sube (solo claves, nunca CURPs);
- *   · qué días y bloques ofrece el selector (decisiones 4 y 5).
+ *   · qué días y bloques ofrece el selector (decisiones 4 y 5);
+ *   · «Continuar escaneo»: con quiénes arranca un pase que ya tenía lista (los
+ *     presentes del servidor o, si aún no sube, los del lote pendiente), y
+ *     qué escaneo sin terminar se puede retomar.
  *
  * La clave se normaliza con la MISMA regla que el servidor (`normalizarClave`),
  * así una lectura parcial o un QR ajeno se descarta aquí sin ir a la red.
  * Lo prueba `scripts/test-sesion-escaneo.mjs`.
  */
 import { normalizarClave } from "../alumno/credencial-qr-puro.ts";
-import { diaSemanaDeFecha, sugerirBloque, type BloqueDelDia } from "./pase-lista-puro.ts";
+import { clavePase, diaSemanaDeFecha, sugerirBloque, type BloqueDelDia } from "./pase-lista-puro.ts";
 
 export type AlumnoLocal = {
   clave: string;
@@ -24,7 +27,7 @@ export type AlumnoLocal = {
   fueraDeEscuela: boolean;
 };
 
-export type TipoLectura = "nuevo" | "repetido" | "otro_grupo" | "desconocido" | "regreso";
+export type TipoLectura = "nuevo" | "repetido" | "ya_estaba" | "otro_grupo" | "desconocido" | "regreso";
 
 export type Lectura = {
   tipo: TipoLectura;
@@ -40,11 +43,13 @@ export type EstadoEscaneo = {
   /** Claves de otros grupos que se leyeron (para avisar, no se suben). */
   otrosGrupos: string[];
   desconocidos: number;
+  /** Claves que ya estaban presentes antes de este escaneo («Continuar escaneo»). */
+  deAntes: string[];
 };
 
 export type DecisionFaltante = "falta" | "fuera" | "presente";
 
-export const ESTADO_INICIAL: EstadoEscaneo = { presentes: [], otrosGrupos: [], desconocidos: 0 };
+export const ESTADO_INICIAL: EstadoEscaneo = { presentes: [], otrosGrupos: [], desconocidos: 0, deAntes: [] };
 
 /** Índice clave → alumno, una vez por paquete. */
 export function indicePorClave(alumnos: readonly AlumnoLocal[]): Map<string, AlumnoLocal> {
@@ -72,7 +77,9 @@ export function registrarLectura(
     return { estado: { ...estado, otrosGrupos: otros }, lectura: { tipo: "otro_grupo", ...base } };
   }
   if (estado.presentes.includes(clave)) {
-    return { estado, lectura: { tipo: "repetido", ...base } };
+    // Un presente de la lista anterior no es un repetido de este escaneo.
+    const tipo = estado.deAntes.includes(clave) ? "ya_estaba" : "repetido";
+    return { estado, lectura: { tipo, ...base } };
   }
   return {
     estado: { ...estado, presentes: [...estado.presentes, clave] },
@@ -150,4 +157,173 @@ export function bloquesDeFecha(
   const bloques = (bloquesPorDia[diaSemanaDeFecha(fecha)] ?? []).map((b, i) => ({ numero: i + 1, ...b }));
   // Hoy se sugiere por la hora; un día anterior, el primero.
   return { bloques, sugerido: fecha === hoy ? sugerirBloque(bloques, hora) : 1 };
+}
+
+// ── Continuar un pase que ya tenía lista ───────────────────────────────────
+
+/** Lo mínimo de un lote de la cola local que importa aquí. */
+export type LotePase = {
+  loteId: string;
+  grupoMateriaId: string;
+  fecha: string;
+  bloque: number;
+  presentes: string[];
+  creadoEn: string;
+};
+
+export type Previos = {
+  claves: string[];
+  /** De dónde salieron: lo subido, un lote que aún no sube, o nada. */
+  fuente: "servidor" | "pendiente" | "ninguna";
+};
+
+const mismoPase = (l: LotePase, gm: string, fecha: string, bloque: number) =>
+  l.grupoMateriaId === gm && l.fecha === fecha && l.bloque === bloque;
+
+/**
+ * Quiénes ya estaban presentes en ese pase. El lote pendiente más nuevo manda
+ * sobre el servidor: es lo último que pasó el profesor y aún no sube.
+ * `presentesPorBloque` falta en un paquete guardado antes de esta versión.
+ */
+export function presentesPrevios(
+  presentesPorBloque: Readonly<Record<string, readonly string[]>> | undefined,
+  cola: readonly LotePase[],
+  gm: string,
+  fecha: string,
+  bloque: number,
+): Previos {
+  const pendiente = cola
+    .filter((l) => mismoPase(l, gm, fecha, bloque))
+    .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))[0];
+  if (pendiente) return { claves: [...pendiente.presentes], fuente: "pendiente" };
+  const delServidor = presentesPorBloque?.[clavePase(gm, fecha, bloque)];
+  if (delServidor) return { claves: [...delServidor], fuente: "servidor" };
+  return { claves: [], fuente: "ninguna" };
+}
+
+/** Bloques de ese día que ya tienen lista: subida o en la cola del teléfono. */
+export function bloquesConLista(
+  registrados: Readonly<Record<string, readonly number[]>>,
+  cola: readonly LotePase[],
+  gm: string,
+  fecha: string,
+): number[] {
+  const s = new Set(registrados[`${gm}|${fecha}`] ?? []);
+  for (const l of cola) if (l.grupoMateriaId === gm && l.fecha === fecha) s.add(l.bloque);
+  return [...s].sort((a, b) => a - b);
+}
+
+/**
+ * Estado con el que arranca «Continuar escaneo»: los previos que siguen siendo
+ * del grupo (un alumno cambiado de grupo no se arrastra), sin repetir.
+ */
+export function estadoContinuando(
+  previos: readonly string[],
+  indice: ReadonlyMap<string, AlumnoLocal>,
+  grupoId: string,
+): EstadoEscaneo {
+  const claves = [
+    ...new Set(
+      previos
+        .map((c) => normalizarClave(c))
+        .filter((c): c is string => Boolean(c) && indice.get(c!)?.grupoId === grupoId),
+    ),
+  ];
+  return { ...ESTADO_INICIAL, presentes: claves, deAntes: [...claves] };
+}
+
+/** Lotes de la cola que un pase nuevo del MISMO bloque deja sin efecto. */
+export function lotesReemplazados(cola: readonly LotePase[], nuevo: LotePase): string[] {
+  return cola
+    .filter((l) => l.loteId !== nuevo.loteId && mismoPase(l, nuevo.grupoMateriaId, nuevo.fecha, nuevo.bloque))
+    .map((l) => l.loteId);
+}
+
+/**
+ * El paquete guardado tras subir un lote con éxito: ese bloque queda con lista
+ * y con sus presentes, así «Continuar» sirve aunque no se descargue otro paquete.
+ */
+export function paqueteConSubida<
+  P extends { registrados: Record<string, number[]>; presentesPorBloque?: Record<string, string[]> },
+>(paquete: P, lote: LotePase): P {
+  const k = `${lote.grupoMateriaId}|${lote.fecha}`;
+  const bloques = [...new Set([...(paquete.registrados[k] ?? []), lote.bloque])].sort((a, b) => a - b);
+  return {
+    ...paquete,
+    registrados: { ...paquete.registrados, [k]: bloques },
+    presentesPorBloque: {
+      ...(paquete.presentesPorBloque ?? {}),
+      [clavePase(lote.grupoMateriaId, lote.fecha, lote.bloque)]: [...lote.presentes],
+    },
+  };
+}
+
+// ── Escaneo sin terminar (se guarda en el teléfono) ────────────────────────
+
+export type BorradorEscaneo = {
+  grupoMateriaId: string;
+  fecha: string;
+  bloque: number;
+  fase: "escaneando" | "revisar";
+  estado: EstadoEscaneo;
+  decisiones: [string, DecisionFaltante][];
+  guardadoEn: string;
+};
+
+const esListaDeTexto = (x: unknown): x is string[] => Array.isArray(x) && x.every((v) => typeof v === "string");
+const DECISIONES: readonly string[] = ["falta", "fuera", "presente"];
+
+/**
+ * El borrador leído del teléfono, si sigue sirviendo: forma válida, materia que
+ * el profesor aún tiene en su paquete, y un día y bloque que el selector aún
+ * ofrece (si el parcial cerró, ya no). Si no, null (se descarta).
+ */
+export function borradorVigente(
+  x: unknown,
+  materias: readonly { grupoMateriaId: string; bloquesPorDia: Readonly<Record<string, readonly { inicio: string; fin: string }[]>> }[],
+  diasClase: readonly string[],
+  hoy: string,
+): BorradorEscaneo | null {
+  if (!x || typeof x !== "object") return null;
+  const b = x as Record<string, unknown>;
+  const e = (b.estado ?? null) as Record<string, unknown> | null;
+  if (
+    typeof b.grupoMateriaId !== "string" ||
+    typeof b.fecha !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(b.fecha) ||
+    typeof b.bloque !== "number" ||
+    !Number.isInteger(b.bloque) ||
+    b.bloque < 1 ||
+    (b.fase !== "escaneando" && b.fase !== "revisar") ||
+    typeof b.guardadoEn !== "string" ||
+    !e ||
+    !esListaDeTexto(e.presentes) ||
+    !esListaDeTexto(e.otrosGrupos) ||
+    typeof e.desconocidos !== "number" ||
+    !Array.isArray(b.decisiones)
+  ) {
+    return null;
+  }
+  const materia = materias.find((m) => m.grupoMateriaId === b.grupoMateriaId);
+  if (!materia) return null;
+  if (!fechasDisponibles(diasClase, materia.bloquesPorDia, hoy).includes(b.fecha)) return null;
+  if (b.bloque > (materia.bloquesPorDia[diaSemanaDeFecha(b.fecha)]?.length ?? 0)) return null;
+  const decisiones = (b.decisiones as unknown[]).filter(
+    (d): d is [string, DecisionFaltante] =>
+      Array.isArray(d) && d.length === 2 && typeof d[0] === "string" && DECISIONES.includes(d[1] as string),
+  );
+  return {
+    grupoMateriaId: b.grupoMateriaId,
+    fecha: b.fecha,
+    bloque: b.bloque,
+    fase: b.fase,
+    estado: {
+      presentes: [...e.presentes],
+      otrosGrupos: [...e.otrosGrupos],
+      desconocidos: e.desconocidos,
+      deAntes: esListaDeTexto(e.deAntes) ? [...e.deAntes] : [],
+    },
+    decisiones,
+    guardadoEn: b.guardadoEn,
+  };
 }
